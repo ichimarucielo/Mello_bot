@@ -78,6 +78,19 @@ class PipelineValidator:
     @classmethod
     def validate(cls, manifest: Dict[str, Any]) -> Dict[str, Any]:
         """Valida manifesto e retorna status com erros e warnings."""
+        if manifest.get("runtime") == "declarative":
+            from core.models import Manifest
+
+            try:
+                validated = Manifest.model_validate(manifest)
+                errors = []
+                count = len(validated.pipeline.operations)
+            except (TypeError, ValueError) as error:
+                errors = [str(error)]
+                count = len((manifest.get("pipeline") or {}).get("operations", []))
+            return {"valid": not errors, "errors": errors, "warnings": [],
+                    "input_count": len(manifest.get("required_files", [])),
+                    "step_count": count, "output_count": len(manifest.get("outputs", []))}
         inputs = manifest.get("required_files", [])
         pipeline = manifest.get("pipeline") or {}
         steps = manifest.get("steps", []) or pipeline.get("operations", [])

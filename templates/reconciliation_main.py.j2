@@ -15,6 +15,11 @@ OUTPUT_MODE = {{ OUTPUT_MODE }}
 WORKBOOK_SHEETS = {{ WORKBOOK_SHEETS }}
 
 
+import sys
+sys.path.insert(0, {{ RUNTIME_ROOT }})
+from core.utils import normalize_key, reconcile_dataframes
+
+
 def detect_key_type(key: str) -> str | None:
     key_lower = str(key).lower()
     if "cnpj" in key_lower or "inscricao" in key_lower:
@@ -24,89 +29,10 @@ def detect_key_type(key: str) -> str | None:
     return None
 
 
-def normalize_key(series: pd.Series, key_type: str) -> pd.Series:
-    expected_length = {"cnpj": 14, "cpf": 11}.get(key_type)
-
-    def normalize(value: object) -> object:
-        if pd.isna(value):
-            return pd.NA
-        if isinstance(value, float):
-            if not value.is_integer():
-                return pd.NA
-            value = int(value)
-        raw = str(value).strip()
-        if not expected_length:
-            return raw
-        digits = re.sub(r"[^\d]", "", raw)
-        if expected_length and digits and len(digits) <= expected_length:
-            return digits.zfill(expected_length)
-        return digits
-
-    return series.map(normalize)
-
-
 def validate_key_format(key: object, key_type: str) -> bool:
     expected_length = {"cnpj": 14, "cpf": 11}[key_type]
     return len(str(key)) == expected_length and str(key).isdigit()
 
-
-def reconcile_dataframes(
-    left_df: pd.DataFrame,
-    right_df: pd.DataFrame,
-    key: str | list[str] | None,
-) -> pd.DataFrame:
-    left = left_df.copy()
-    right = right_df.copy()
-    key_columns = [key] if isinstance(key, str) else list(key or [])
-    if not key_columns:
-        raise ValueError("A chave de conciliação não foi definida.")
-
-    missing_columns = [
-        column for column in key_columns
-        if column not in left.columns or column not in right.columns
-    ]
-    if missing_columns:
-        raise KeyError(f"Chaves ausentes nas bases: {', '.join(missing_columns)}")
-
-    for column in key_columns:
-        key_type = detect_key_type(column) or "default"
-        left[column] = normalize_key(left[column], key_type)
-        right[column] = normalize_key(right[column], key_type)
-
-    left_has_key = left[key_columns].notna().all(axis=1)
-    right_has_key = right[key_columns].notna().all(axis=1)
-    for column in key_columns:
-        left_has_key &= left[column].ne("")
-        right_has_key &= right[column].ne("")
-    merged = pd.merge(
-        left.loc[left_has_key],
-        right.loc[right_has_key],
-        on=key_columns,
-        how="outer",
-        indicator=True,
-        suffixes=("_left", "_right"),
-    )
-    merged["status"] = merged.pop("_merge").map(
-        {"both": "match", "left_only": "left_only", "right_only": "right_only"}
-    )
-
-    left_without_key = left.loc[~left_has_key].merge(
-        right.iloc[0:0],
-        on=key_columns,
-        how="left",
-        suffixes=("_left", "_right"),
-    )
-    left_without_key["status"] = "left_only"
-    right_without_key = left.iloc[0:0].merge(
-        right.loc[~right_has_key],
-        on=key_columns,
-        how="right",
-        suffixes=("_left", "_right"),
-    )
-    right_without_key["status"] = "right_only"
-    return pd.concat(
-        [merged, left_without_key, right_without_key], ignore_index=True
-    )
 
 def parse_args():
     parser = argparse.ArgumentParser(description=PROJECT_NAME)
@@ -227,7 +153,7 @@ def workbook_sheet_data(
 
 def main():
     args = parse_args()
-    
+
     try:
         frames = [
             load_data(Path(getattr(args, item["argument_name"])))
@@ -244,11 +170,11 @@ def main():
             ),
             None,
         )
-        
+
         validate_inputs(frames[0], frames[1], key)
-        
+
         result = execute_reconciliation(frames[0], frames[1], key)
-        
+
         output_folder = Path(OUTPUT_FOLDER)
         output_folder.mkdir(parents=True, exist_ok=True)
         if OUTPUT_MODE == "workbook" and len(OUTPUTS) == 1:
@@ -277,9 +203,9 @@ def main():
                     output_df.to_csv(output_path, index=False, sep=";")
                 else:
                     output_df.to_excel(output_path, index=False)
-            
+
         logger.info("Reconciliação concluída com sucesso!")
-        
+
     except Exception as e:
         logger.error(f"Erro na reconciliação: {str(e)}")
         raise

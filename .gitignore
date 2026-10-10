@@ -4,6 +4,13 @@ __pycache__/
 
 # Virtual Env
 .venv/
+.test-deps/
+.benchmark-work/
+.mello.execution.lock
+.pytest-v3-check/
+.pytest-final-check/
+.pytest-final-all/
+projects/piloto_sap_prefeitura_v3/data/
 
 # Streamlit
 .streamlit/

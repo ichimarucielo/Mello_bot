@@ -1,0 +1,277 @@
+{
+  "sequential": [
+    {
+      "rows_per_input": 100000,
+      "median_seconds": 0.846214,
+      "max_peak_process_mb": 152.51,
+      "runs": [
+        {
+          "rows_per_input": 100000,
+          "duration_seconds": 0.868084,
+          "peak_process_mb": 152.26,
+          "control_matches": true,
+          "counts": {
+            "matched": 67500,
+            "left_only": 25000,
+            "right_only": 25000,
+            "different_values": 7500
+          },
+          "runtime": {
+            "outputs": [
+              "reconciliation.csv"
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "operation": "reconcile",
+                "source": "left",
+                "target": "result",
+                "rows_in": 100000,
+                "rows_out": 125000,
+                "duration_seconds": 0.354065
+              },
+              {
+                "step": 2,
+                "operation": "export",
+                "source": "result",
+                "target": null,
+                "rows_in": 125000,
+                "rows_out": 125000,
+                "duration_seconds": 2.5e-05
+              }
+            ],
+            "timing": {
+              "read_seconds": 0.131954,
+              "export_seconds": 0.371704,
+              "total_seconds": 0.866056
+            }
+          }
+        },
+        {
+          "rows_per_input": 100000,
+          "duration_seconds": 0.824344,
+          "peak_process_mb": 152.51,
+          "control_matches": true,
+          "counts": {
+            "matched": 67500,
+            "left_only": 25000,
+            "right_only": 25000,
+            "different_values": 7500
+          },
+          "runtime": {
+            "outputs": [
+              "reconciliation.csv"
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "operation": "reconcile",
+                "source": "left",
+                "target": "result",
+                "rows_in": 100000,
+                "rows_out": 125000,
+                "duration_seconds": 0.338234
+              },
+              {
+                "step": 2,
+                "operation": "export",
+                "source": "result",
+                "target": null,
+                "rows_in": 125000,
+                "rows_out": 125000,
+                "duration_seconds": 0.000157
+              }
+            ],
+            "timing": {
+              "read_seconds": 0.118266,
+              "export_seconds": 0.357976,
+              "total_seconds": 0.822517
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rows_per_input": 300000,
+      "median_seconds": 3.2592195000000004,
+      "max_peak_process_mb": 227.34,
+      "runs": [
+        {
+          "rows_per_input": 300000,
+          "duration_seconds": 3.592102,
+          "peak_process_mb": 227.34,
+          "control_matches": true,
+          "counts": {
+            "matched": 202500,
+            "left_only": 75000,
+            "right_only": 75000,
+            "different_values": 22500
+          },
+          "runtime": {
+            "outputs": [
+              "reconciliation.csv"
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "operation": "reconcile",
+                "source": "left",
+                "target": "result",
+                "rows_in": 300000,
+                "rows_out": 375000,
+                "duration_seconds": 1.591761
+              },
+              {
+                "step": 2,
+                "operation": "export",
+                "source": "result",
+                "target": null,
+                "rows_in": 375000,
+                "rows_out": 375000,
+                "duration_seconds": 0.000264
+              }
+            ],
+            "timing": {
+              "read_seconds": 0.367343,
+              "export_seconds": 1.617119,
+              "total_seconds": 3.589738
+            }
+          }
+        },
+        {
+          "rows_per_input": 300000,
+          "duration_seconds": 2.926337,
+          "peak_process_mb": 227.34,
+          "control_matches": true,
+          "counts": {
+            "matched": 202500,
+            "left_only": 75000,
+            "right_only": 75000,
+            "different_values": 22500
+          },
+          "runtime": {
+            "outputs": [
+              "reconciliation.csv"
+            ],
+            "steps": [
+              {
+                "step": 1,
+                "operation": "reconcile",
+                "source": "left",
+                "target": "result",
+                "rows_in": 300000,
+                "rows_out": 375000,
+                "duration_seconds": 1.284577
+              },
+              {
+                "step": 2,
+                "operation": "export",
+                "source": "result",
+                "target": null,
+                "rows_in": 375000,
+                "rows_out": 375000,
+                "duration_seconds": 0.000184
+              }
+            ],
+            "timing": {
+              "read_seconds": 0.387251,
+              "export_seconds": 1.243533,
+              "total_seconds": 2.923957
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "concurrent": {
+    "runs": [
+      {
+        "rows_per_input": 100000,
+        "duration_seconds": 0.866548,
+        "peak_process_mb": 151.9,
+        "control_matches": true,
+        "counts": {
+          "matched": 67500,
+          "left_only": 25000,
+          "right_only": 25000,
+          "different_values": 7500
+        },
+        "runtime": {
+          "outputs": [
+            "reconciliation.csv"
+          ],
+          "steps": [
+            {
+              "step": 1,
+              "operation": "reconcile",
+              "source": "left",
+              "target": "result",
+              "rows_in": 100000,
+              "rows_out": 125000,
+              "duration_seconds": 0.368454
+            },
+            {
+              "step": 2,
+              "operation": "export",
+              "source": "result",
+              "target": null,
+              "rows_in": 125000,
+              "rows_out": 125000,
+              "duration_seconds": 0.000221
+            }
+          ],
+          "timing": {
+            "read_seconds": 0.153358,
+            "export_seconds": 0.334403,
+            "total_seconds": 0.86442
+          }
+        }
+      },
+      {
+        "rows_per_input": 100000,
+        "duration_seconds": 0.870861,
+        "peak_process_mb": 151.14,
+        "control_matches": true,
+        "counts": {
+          "matched": 67500,
+          "left_only": 25000,
+          "right_only": 25000,
+          "different_values": 7500
+        },
+        "runtime": {
+          "outputs": [
+            "reconciliation.csv"
+          ],
+          "steps": [
+            {
+              "step": 1,
+              "operation": "reconcile",
+              "source": "left",
+              "target": "result",
+              "rows_in": 100000,
+              "rows_out": 125000,
+              "duration_seconds": 0.397713
+            },
+            {
+              "step": 2,
+              "operation": "export",
+              "source": "result",
+              "target": null,
+              "rows_in": 125000,
+              "rows_out": 125000,
+              "duration_seconds": 0.000103
+            }
+          ],
+          "timing": {
+            "read_seconds": 0.135394,
+            "export_seconds": 0.326913,
+            "total_seconds": 0.868445
+          }
+        }
+      }
+    ],
+    "wall_seconds_including_startup": 3.3944962000241503,
+    "sum_individual_peaks_mb_upper_bound": 303.03999999999996
+  },
+  "method": "Two CSV inputs of N rows; 75% overlapping NF; one-to-one outer merge with amount comparison and full CSV export. Duration excludes generation/imports; peak memory includes them. Fresh workers, two repetitions; concurrent projects isolated."
+}

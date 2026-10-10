@@ -86,7 +86,7 @@ class Orchestrator:
     @classmethod
     def delete_project(cls, project_id: str) -> Path:
         project = cls.get_project(project_id)
-        project_path = ProjectScaffolder.delete(project)
+        project_path = (BASE_DIR / project.project_path).resolve() if project.project_origin == "existing" else ProjectScaffolder.delete(project)
         ManifestGenerator.delete(project)
         return project_path
 
@@ -215,12 +215,18 @@ class Orchestrator:
         mapped_files = UploadMapper.map_uploaded_files(
             project_id=project_id,
             uploaded_files=uploaded_files,
+            project=project,
         )
 
         project_files = cls.build_project_files(
             project_id=project_id,
             project=project,
         )
+        if project.project_origin == "existing":
+            missing = set(project_files) - set(mapped_files)
+            if missing:
+                raise ValueError(f"Arquivos obrigatórios não enviados: {', '.join(sorted(missing))}")
+            project_files = {key: item["path"] for key, item in mapped_files.items()}
 
         execution_id = execution_id or ExecutionLogger.create_execution_id()
 

@@ -1,7 +1,8 @@
-from office365.runtime.auth.user_credential import UserCredential
-from office365.sharepoint.client_context import ClientContext
 import pytest
 pytest.skip("SharePoint test skipped due to authentication issues", allow_module_level=True)
+
+from office365.runtime.auth.user_credential import UserCredential
+from office365.sharepoint.client_context import ClientContext
 
 # resto do arquivo...
 

@@ -21,6 +21,8 @@ class TemplateEngine:
 
     @classmethod
     def render_pattern_main(cls, manifest: Manifest, pattern: str = "generic") -> str:
+        if manifest.runtime == "declarative":
+            return cls.render_declarative_main(manifest)
         template_name = cls.TEMPLATE_FILES.get(pattern, cls.TEMPLATE_FILES["generic"])
         template_path = cls.TEMPLATE_DIR / template_name
         template = template_path.read_text(encoding="utf-8")
@@ -34,6 +36,7 @@ class TemplateEngine:
             if required_file.cli_argument
         ]
         replacements = {
+            "{{ RUNTIME_ROOT }}": repr(str(Path(__file__).resolve().parent.parent)),
             "{{ REQUIRED_FILES }}": repr(required_files),
             "{{ OUTPUTS }}": repr(manifest.outputs),
             "{{ OUTPUT_MODE }}": repr(getattr(manifest, "output_mode", "separate")),
@@ -61,6 +64,8 @@ class TemplateEngine:
 
     @staticmethod
     def render_main(manifest: Manifest) -> str:
+        if manifest.runtime == "declarative":
+            return TemplateEngine.render_declarative_main(manifest)
         required_files = [
             {
                 "id": required_file.id,
@@ -162,12 +167,56 @@ if __name__ == "__main__":
 '''
 
     @staticmethod
+    def render_declarative_main(manifest: Manifest) -> str:
+        """Thin launcher: transformation code stays in the installed MELLO runtime."""
+        runtime_root = str(Path(__file__).resolve().parents[1])
+        return f'''from pathlib import Path
+import sys
+
+sys.path.insert(0, {runtime_root!r})
+from core.pipeline_engine import run_manifest_cli
+
+if __name__ == "__main__":
+    run_manifest_cli(str(Path.cwd() / "manifest.yaml"))
+'''
+
+    @staticmethod
     def render_readme(manifest: Manifest) -> str:
         inputs = "\n".join(
             f"- `{item.id}`: {item.display_name} ({', '.join(item.accepted_extensions)})"
             for item in manifest.required_files
         )
         outputs = "\n".join(f"- `{output}`" for output in manifest.outputs)
+        if manifest.runtime == "declarative":
+            return f'''# {manifest.name}
+
+{manifest.description}
+
+## Entradas
+
+{inputs}
+
+## Saídas
+
+{outputs}
+
+## Execução
+
+Execute a partir desta pasta com o runtime MELLO BOT instalado:
+
+```bash
+python {manifest.entrypoint.script} --help
+```
+
+O contrato V3 em `manifest.yaml` declara as transformações. O entrypoint é um
+launcher do motor compartilhado; não implemente regras nele. A execução pela
+plataforma usa o manifesto publicado em `manifests/`. Mantenha as duas cópias
+sincronizadas ao editar manualmente.
+
+Valide colunas, tipos, cardinalidade, fórmulas e resultados com arquivos reais
+antes de produção. Cada saída requer um export explícito. O histórico registra
+contagens e duração das etapas quando a execução ocorre pela plataforma.
+'''
         return f'''# {manifest.name}
 
 ## Objetivo

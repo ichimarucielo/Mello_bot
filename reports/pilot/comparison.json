@@ -1,0 +1,235 @@
+{
+  "passed": true,
+  "rule": "Regra da referência IA Quarteto: ausência por NF; somar duplicidades; incluir canceladas; excluir NF vazia/nan/none/0. Diferenças monetárias ficam em diagnóstico separado. FS10N não participa desta conciliação de presença.",
+  "rows": 1611,
+  "columns": [
+    "Status Conciliação",
+    "Tipo Exceção",
+    "NF Prefeitura",
+    "NF Billing",
+    "Cliente Prefeitura",
+    "Cliente Billing",
+    "Valor Prefeitura",
+    "Valor Billing",
+    "Diferença",
+    "Motivo",
+    "Status NF Prefeitura"
+  ],
+  "comparison": "Todos os 11 campos, ordenação canônica por tipo e NF; tolerância absoluta 1e-8 nos valores; nenhuma linha ignorada.",
+  "input_checks": {
+    "data/raw/prefeitura/469741B2AESET2026.csv": true,
+    "data/raw/fs10n/fs10n.xlsx": true,
+    "data/raw/zsd008/ZSD008.XLSX": true
+  },
+  "baseline_sha256": "eb75f9aaa72c3a742cf09f8ea2faee09036f7db3fb5f8facd0761cdcf32f190e",
+  "baseline_commit": "efce495",
+  "contract_sha256": "72f44040230f6cd9165c76e0fc8e2f0a306ee8c8cb266c177f6845bddae0f0b8",
+  "output_sha256": "53de05d4412d34413e3712f4e4c384e72b1c112fa6dc3230914d495dcc60b673",
+  "runtime": {
+    "outputs": [
+      "nao_conciliadas.csv",
+      "diagnostico_valores.csv"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "operation": "calculate",
+        "source": "prefeitura",
+        "target": "prefeitura_chave",
+        "rows_in": 2230,
+        "rows_out": 2230,
+        "duration_seconds": 0.001414
+      },
+      {
+        "step": 2,
+        "operation": "normalize_key",
+        "source": "prefeitura_chave",
+        "target": "prefeitura_normalizado",
+        "rows_in": 2230,
+        "rows_out": 2230,
+        "duration_seconds": 0.002081
+      },
+      {
+        "step": 3,
+        "operation": "filter",
+        "source": "prefeitura_normalizado",
+        "target": "prefeitura_valido",
+        "rows_in": 2230,
+        "rows_out": 2230,
+        "duration_seconds": 0.003318
+      },
+      {
+        "step": 4,
+        "operation": "fill_nulls",
+        "source": "prefeitura_valido",
+        "target": "prefeitura_valores",
+        "rows_in": 2230,
+        "rows_out": 2230,
+        "duration_seconds": 0.000605
+      },
+      {
+        "step": 5,
+        "operation": "aggregate",
+        "source": "prefeitura_valores",
+        "target": "prefeitura_agrupado",
+        "rows_in": 2230,
+        "rows_out": 2230,
+        "duration_seconds": 0.006144
+      },
+      {
+        "step": 6,
+        "operation": "calculate",
+        "source": "sap",
+        "target": "sap_chave",
+        "rows_in": 885,
+        "rows_out": 885,
+        "duration_seconds": 0.000863
+      },
+      {
+        "step": 7,
+        "operation": "normalize_key",
+        "source": "sap_chave",
+        "target": "sap_normalizado",
+        "rows_in": 885,
+        "rows_out": 885,
+        "duration_seconds": 0.001467
+      },
+      {
+        "step": 8,
+        "operation": "filter",
+        "source": "sap_normalizado",
+        "target": "sap_valido",
+        "rows_in": 885,
+        "rows_out": 885,
+        "duration_seconds": 0.001734
+      },
+      {
+        "step": 9,
+        "operation": "fill_nulls",
+        "source": "sap_valido",
+        "target": "sap_valores",
+        "rows_in": 885,
+        "rows_out": 885,
+        "duration_seconds": 0.000481
+      },
+      {
+        "step": 10,
+        "operation": "aggregate",
+        "source": "sap_valores",
+        "target": "sap_agrupado",
+        "rows_in": 885,
+        "rows_out": 627,
+        "duration_seconds": 0.00347
+      },
+      {
+        "step": 11,
+        "operation": "reconcile",
+        "source": "prefeitura_agrupado",
+        "target": "presenca",
+        "rows_in": 2230,
+        "rows_out": 2234,
+        "duration_seconds": 0.025442
+      },
+      {
+        "step": 12,
+        "operation": "reconcile",
+        "source": "prefeitura_agrupado",
+        "target": "valores",
+        "rows_in": 2230,
+        "rows_out": 2234,
+        "duration_seconds": 0.020663
+      },
+      {
+        "step": 13,
+        "operation": "filter",
+        "source": "presenca",
+        "target": "ausentes",
+        "rows_in": 2234,
+        "rows_out": 1611,
+        "duration_seconds": 0.00189
+      },
+      {
+        "step": 14,
+        "operation": "fill_nulls",
+        "source": "ausentes",
+        "target": "preenchidas",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.0033
+      },
+      {
+        "step": 15,
+        "operation": "calculate",
+        "source": "preenchidas",
+        "target": "excecao_0",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.000854
+      },
+      {
+        "step": 16,
+        "operation": "calculate",
+        "source": "excecao_0",
+        "target": "excecao_1",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.001936
+      },
+      {
+        "step": 17,
+        "operation": "calculate",
+        "source": "excecao_1",
+        "target": "excecao_2",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.001062
+      },
+      {
+        "step": 18,
+        "operation": "calculate",
+        "source": "excecao_2",
+        "target": "excecao_3",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.002015
+      },
+      {
+        "step": 19,
+        "operation": "select_columns",
+        "source": "excecao_3",
+        "target": "excecoes",
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 0.001595
+      },
+      {
+        "step": 20,
+        "operation": "export",
+        "source": "excecoes",
+        "target": null,
+        "rows_in": 1611,
+        "rows_out": 1611,
+        "duration_seconds": 3.1e-05
+      },
+      {
+        "step": 21,
+        "operation": "export",
+        "source": "valores",
+        "target": null,
+        "rows_in": 2234,
+        "rows_out": 2234,
+        "duration_seconds": 4e-06
+      }
+    ],
+    "timing": {
+      "read_seconds": 0.241249,
+      "export_seconds": 0.03712,
+      "total_seconds": 0.366462
+    }
+  },
+  "pandas": "3.0.6",
+  "limitations": [
+    "A referência é o baseline existente, ainda não um novo aceite contábil humano.",
+    "Migração restrita à conciliação de presença; FS10N e as demais abas não foram migrados."
+  ]
+}

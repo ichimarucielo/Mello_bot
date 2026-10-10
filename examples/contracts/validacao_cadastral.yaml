@@ -1,0 +1,66 @@
+contract_version: 3
+runtime: declarative
+id: validacao_cadastral_v3
+name: Qualidade cadastral
+category: financeiro
+description: Verifica preenchimento, comprimento do CNPJ, presença de @ e IDs duplicados.
+  Não valida dígitos verificadores nem existência fiscal.
+project_path: projects/validacao_cadastral_v3
+entrypoint:
+  script: src/main.py
+required_files:
+- id: cadastro
+  display_name: cadastro
+  accepted_extensions:
+  - csv
+  required_columns:
+  - cliente_id
+  - cnpj
+  - email
+  dtypes:
+    cliente_id: string
+    cnpj: string
+    email: string
+pipeline:
+  operations:
+  - operation: normalize
+    source: cadastro
+    target: limpo
+    parameters:
+      columns:
+      - cliente_id
+      - cnpj
+      - email
+      strip: true
+  - operation: mark_duplicates
+    source: limpo
+    target: duplicados
+    parameters:
+      columns:
+      - cliente_id
+      column: id_duplicado
+  - operation: calculate
+    source: duplicados
+    target: avaliados
+    parameters:
+      column: cadastro_apto
+      formula: length(coalesce(cliente_id, "")) > 0 and length(coalesce(cnpj, ""))
+        == 14 and contains(email, "@") and not id_duplicado
+  - operation: filter
+    source: avaliados
+    target: pendentes
+    parameters:
+      condition: not cadastro_apto
+  - operation: export
+    source: avaliados
+    target: null
+    parameters:
+      file: cadastro.csv
+  - operation: export
+    source: pendentes
+    target: null
+    parameters:
+      file: pendencias.csv
+outputs:
+- cadastro.csv
+- pendencias.csv

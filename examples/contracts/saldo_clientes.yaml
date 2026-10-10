@@ -1,0 +1,54 @@
+contract_version: 3
+runtime: declarative
+id: saldo_clientes_v3
+name: Saldo por cliente
+category: financeiro
+description: Calcula o saldo de cada lançamento e consolida por cliente.
+project_path: projects/saldo_clientes_v3
+entrypoint:
+  script: src/main.py
+required_files:
+  - id: billing
+    display_name: Lançamentos de Billing
+    cli_argument: --billing
+    accepted_extensions: [csv, xlsx]
+    required_columns: [cliente, valor_aberto, valor_recebido]
+    dtypes:
+      cliente: string
+      valor_aberto: Float64
+      valor_recebido: Float64
+pipeline:
+  operations:
+    - operation: calculate
+      source: billing
+      target: saldos
+      parameters:
+        column: saldo
+        formula: valor_aberto - coalesce(valor_recebido, 0)
+    - operation: calculate
+      source: saldos
+      target: percentuais
+      parameters:
+        column: percentual_recebido
+        formula: round(safe_divide(valor_recebido, valor_aberto) * 100, 2)
+    - operation: aggregate
+      source: percentuais
+      target: resumo
+      parameters:
+        group_by: cliente
+        aggregations:
+          saldo_total:
+            column: saldo
+            function: sum
+          quantidade:
+            column: saldo
+            function: count
+    - operation: export
+      source: percentuais
+      parameters:
+        file: saldos.xlsx
+    - operation: export
+      source: resumo
+      parameters:
+        file: resumo.csv
+outputs: [saldos.xlsx, resumo.csv]

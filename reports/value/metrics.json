@@ -1,0 +1,88 @@
+{
+  "sample": "Arquivos e medições do piloto fornecido em 10/10/2026; não representa uma série de produção.",
+  "pilot": {
+    "equivalence_passed": true,
+    "exception_rows_compared": 1611,
+    "fields_compared": 11,
+    "prefeitura_rows": 2230,
+    "sap_rows": 885,
+    "prefeitura_unique_nf": 2230,
+    "sap_unique_nf": 627,
+    "common_nf": 623,
+    "union_nf": 2234,
+    "prefeitura_only_nf": 1607,
+    "sap_only_nf": 4,
+    "prefeitura_presence_coverage_percent": 27.9372,
+    "sap_presence_coverage_percent": 99.362,
+    "common_nf_value_agreement_percent": 100.0,
+    "common_nf_value_divergences": 0,
+    "common_nf_absolute_value_difference": 7.23616722098086e-11,
+    "prefeitura_only_nominal_amount": 30131644.83,
+    "sap_only_nominal_amount": 101848.76,
+    "prefeitura_only_status_counts": {
+      "Sim": 1588,
+      "Cancelada": 19
+    },
+    "active_prefeitura_only_nf": 1588,
+    "active_prefeitura_only_nominal_amount": 30011905.9,
+    "active_prefeitura_only_top10_absolute_amount_share_percent": 87.9836,
+    "sap_duplicate_key_groups": 163,
+    "sap_redundant_rows": 258,
+    "sap_redundant_rows_percent": 29.1525,
+    "execution_seconds": 0.366462
+  },
+  "capacity": {
+    "balance": [
+      {
+        "rows": 10000,
+        "before_seconds": 0.460623,
+        "after_seconds": 0.048243,
+        "time_reduction_percent": 89.5266,
+        "peak_process_mib": 92.48
+      },
+      {
+        "rows": 100000,
+        "before_seconds": 0.613164,
+        "after_seconds": 0.207751,
+        "time_reduction_percent": 66.1182,
+        "peak_process_mib": 103.12
+      },
+      {
+        "rows": 300000,
+        "before_seconds": 0.978241,
+        "after_seconds": 0.63427,
+        "time_reduction_percent": 35.1622,
+        "peak_process_mib": 117.97
+      }
+    ],
+    "reconciliation": [
+      {
+        "rows_per_input": 100000,
+        "median_seconds": 0.846214,
+        "max_peak_process_mb": 152.51
+      },
+      {
+        "rows_per_input": 300000,
+        "median_seconds": 3.2592195000000004,
+        "max_peak_process_mb": 227.34
+      }
+    ],
+    "two_concurrent_reconciliation_workers_wall_seconds": 3.3944962000241503,
+    "method": "Two CSV inputs of N rows; 75% overlapping NF; one-to-one outer merge with amount comparison and full CSV export. Duration excludes generation/imports; peak memory includes them. Fresh workers, two repetitions; concurrent projects isolated."
+  },
+  "sources": {
+    "comparison": "reports/pilot/comparison.json",
+    "profile": "reports/pilot/input_profile.json",
+    "exceptions_sha256": "53de05d4412d34413e3712f4e4c384e72b1c112fa6dc3230914d495dcc60b673",
+    "diagnostic_sha256": "e00cc090c75706b49a5514e02ed629f4649170fe79bf553ebaf3624001a10d56",
+    "contract_sha256": "72f44040230f6cd9165c76e0fc8e2f0a306ee8c8cb266c177f6845bddae0f0b8"
+  },
+  "not_measured": [
+    "Horas de trabalho poupadas",
+    "Economia monetária",
+    "SLA e disponibilidade de produção",
+    "Retrabalho humano",
+    "Tempo de integração de projetos",
+    "Benefício financeiro das exceções"
+  ]
+}

@@ -261,6 +261,11 @@ def render_mello_ai_page() -> None:
     st.markdown('<div class="eyebrow">Copilot para automações</div>', unsafe_allow_html=True)
     st.title("MELLO AI", anchor=False)
     st.caption("Descreva um processo. Receba uma automação estruturada para revisar, publicar e monitorar.")
+    from frontend.v3_designer import render_library, render_v3_designer
+    render_library()
+    if st.session_state.get("mello_ai_manifest_data", {}).get("runtime") == "declarative":
+        render_v3_designer(call_ai_api)
+        return
 
     examples = {
         "SAP x Billing": (
@@ -301,6 +306,8 @@ def render_mello_ai_page() -> None:
         st.info("Descreva o processo ou escolha um exemplo rápido para começar.")
         return
 
+    use_v3 = st.checkbox("Usar motor V3", value=True, key="mello_ai_use_v3")
+
     analysis_col, manifest_col, project_col = st.columns(3)
     with analysis_col:
         analyze_clicked = st.button(
@@ -329,7 +336,7 @@ def render_mello_ai_page() -> None:
         log_automation_event("ai_analysis_requested")
         try:
             st.session_state["mello_ai_analysis"] = call_ai_api(
-                "/ai/analyze", prompt
+                "/ai/analyze", prompt, payload={"prompt": prompt, "runtime": "declarative" if use_v3 else "external"}
             )
             st.session_state["mello_ai_manifest_data"] = st.session_state[
                 "mello_ai_analysis"
@@ -350,6 +357,8 @@ def render_mello_ai_page() -> None:
                 if key.startswith("mello_ai_input_"):
                     st.session_state.pop(key)
             st.success("Processo analisado com sucesso.")
+            if use_v3:
+                st.rerun()
         except RuntimeError as error:
             st.error(str(error))
 
@@ -1250,6 +1259,8 @@ def render_outputs_page(projects: dict) -> None:
 def render_admin_page() -> None:
     st.header("Administração")
     st.caption("Manifestos existentes e estrutura dos projetos.")
+    from frontend.external_projects import render_external_projects
+    render_external_projects()
 
     manifest_files = Orchestrator.list_manifest_files()
     if not manifest_files:
@@ -1307,18 +1318,18 @@ def render_admin_page() -> None:
                     except Exception as error:
                         st.error(f"Não foi possível salvar: {error}")
                 confirm_delete = st.checkbox(
-                    "Confirmo a exclusão deste projeto",
+                    "Confirmo a remoção deste cadastro" if manifest.project_origin == "existing" else "Confirmo a exclusão deste projeto",
                     key=f"manifest_delete_confirm_{manifest_path.stem}",
                 )
                 if st.button(
-                    "Apagar projeto",
+                    "Remover do catálogo" if manifest.project_origin == "existing" else "Apagar projeto",
                     key=f"manifest_delete_{manifest_path.stem}",
                     disabled=not confirm_delete,
                     use_container_width=True,
                 ):
                     try:
                         deleted_path = Orchestrator.delete_project(manifest.id)
-                        st.success(f"Projeto apagado: {deleted_path}")
+                        st.success(f"Cadastro removido; pasta preservada: {deleted_path}" if manifest.project_origin == "existing" else f"Projeto apagado: {deleted_path}")
                         st.rerun()
                     except Exception as error:
                         st.error(f"Não foi possível apagar: {error}")

@@ -1,0 +1,212 @@
+contract_version: 3
+runtime: declarative
+id: piloto_sap_prefeitura_v3
+name: Piloto SAP × Prefeitura
+category: financeiro
+description: 'Regra da referência IA Quarteto: ausência por NF; somar duplicidades;
+  incluir canceladas; excluir NF vazia/nan/none/0. Diferenças monetárias ficam em
+  diagnóstico separado. FS10N não participa desta conciliação de presença.'
+project_path: projects/piloto_sap_prefeitura_v3
+entrypoint:
+  script: src/main.py
+required_files:
+- id: prefeitura
+  display_name: prefeitura
+  accepted_extensions:
+  - csv
+  required_columns:
+  - Numero NF
+  - Tomador
+  - Valor Serviço
+  - Nf Ativa
+  dtypes:
+    Numero NF: string
+  read_options:
+    encoding: latin1
+    sep: ;
+    decimal: ','
+    thousands: .
+- id: sap
+  display_name: sap
+  accepted_extensions:
+  - xlsx
+  required_columns:
+  - Nº Nota Fiscal
+  - Razão Social
+  - Valor Bruto
+  dtypes:
+    Nº Nota Fiscal: string
+pipeline:
+  operations:
+  - operation: calculate
+    source: prefeitura
+    target: prefeitura_chave
+    parameters:
+      column: _nf
+      formula: col("Numero NF")
+  - operation: normalize_key
+    source: prefeitura_chave
+    target: prefeitura_normalizado
+    parameters:
+      columns:
+      - _nf
+  - operation: filter
+    source: prefeitura_normalizado
+    target: prefeitura_valido
+    parameters:
+      condition: _nf != "" and _nf != "nan" and _nf != "none" and _nf != "0"
+  - operation: fill_nulls
+    source: prefeitura_valido
+    target: prefeitura_valores
+    parameters:
+      values:
+        Valor Serviço: 0
+  - operation: aggregate
+    source: prefeitura_valores
+    target: prefeitura_agrupado
+    parameters:
+      group_by: _nf
+      aggregations:
+        NF Prefeitura:
+          column: Numero NF
+          function: first
+        Cliente Prefeitura:
+          column: Tomador
+          function: first
+        Valor Prefeitura:
+          column: Valor Serviço
+          function: sum
+        Status NF Prefeitura:
+          column: Nf Ativa
+          function: first
+  - operation: calculate
+    source: sap
+    target: sap_chave
+    parameters:
+      column: _nf
+      formula: col("Nº Nota Fiscal")
+  - operation: normalize_key
+    source: sap_chave
+    target: sap_normalizado
+    parameters:
+      columns:
+      - _nf
+  - operation: filter
+    source: sap_normalizado
+    target: sap_valido
+    parameters:
+      condition: _nf != "" and _nf != "nan" and _nf != "none" and _nf != "0"
+  - operation: fill_nulls
+    source: sap_valido
+    target: sap_valores
+    parameters:
+      values:
+        Valor Bruto: 0
+  - operation: aggregate
+    source: sap_valores
+    target: sap_agrupado
+    parameters:
+      group_by: _nf
+      aggregations:
+        NF Billing:
+          column: Nº Nota Fiscal
+          function: first
+        Cliente Billing:
+          column: Razão Social
+          function: first
+        Valor Billing:
+          column: Valor Bruto
+          function: sum
+  - operation: reconcile
+    source: prefeitura_agrupado
+    target: presenca
+    parameters:
+      right: sap_agrupado
+      left_on: _nf
+      right_on: _nf
+      cardinality: one_to_one
+  - operation: reconcile
+    source: prefeitura_agrupado
+    target: valores
+    parameters:
+      right: sap_agrupado
+      left_on: _nf
+      right_on: _nf
+      cardinality: one_to_one
+      compare:
+      - left: Valor Prefeitura
+        right: Valor Billing
+      tolerance: 0.01
+  - operation: filter
+    source: presenca
+    target: ausentes
+    parameters:
+      condition: reconciliation_status != "matched"
+  - operation: fill_nulls
+    source: ausentes
+    target: preenchidas
+    parameters:
+      values:
+        NF Prefeitura: ''
+        NF Billing: ''
+        Cliente Prefeitura: ''
+        Cliente Billing: ''
+        Valor Prefeitura: 0
+        Valor Billing: 0
+        Status NF Prefeitura: ''
+  - operation: calculate
+    source: preenchidas
+    target: excecao_0
+    parameters:
+      column: Status Conciliação
+      formula: '"Não Conciliada"'
+  - operation: calculate
+    source: excecao_0
+    target: excecao_1
+    parameters:
+      column: Tipo Exceção
+      formula: where(reconciliation_status == "left_only", "PREFEITURA_SEM_BILLING",
+        "BILLING_SEM_PREFEITURA")
+  - operation: calculate
+    source: excecao_1
+    target: excecao_2
+    parameters:
+      column: Diferença
+      formula: col("Valor Prefeitura") - col("Valor Billing")
+  - operation: calculate
+    source: excecao_2
+    target: excecao_3
+    parameters:
+      column: Motivo
+      formula: where(reconciliation_status == "left_only", "NF emitida na Prefeitura
+        sem correspondência no Billing", "NF existente no Billing sem correspondência
+        na Prefeitura")
+  - operation: select_columns
+    source: excecao_3
+    target: excecoes
+    parameters:
+      columns:
+      - Status Conciliação
+      - Tipo Exceção
+      - NF Prefeitura
+      - NF Billing
+      - Cliente Prefeitura
+      - Cliente Billing
+      - Valor Prefeitura
+      - Valor Billing
+      - Diferença
+      - Motivo
+      - Status NF Prefeitura
+  - operation: export
+    source: excecoes
+    target: null
+    parameters:
+      file: nao_conciliadas.csv
+  - operation: export
+    source: valores
+    target: null
+    parameters:
+      file: diagnostico_valores.csv
+outputs:
+- nao_conciliadas.csv
+- diagnostico_valores.csv

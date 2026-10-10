@@ -110,6 +110,8 @@ class ManifestGenerator:
     @staticmethod
     def validate(data: dict[str, Any]) -> Manifest:
         normalized = dict(data)
+        if data.get("runtime") == "declarative":
+            return Manifest.model_validate(normalized)
         raw_pipeline = data.get("pipeline") or {}
         raw_steps = data.get("steps", []) or raw_pipeline.get("operations", [])
         normalized_steps = []

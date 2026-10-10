@@ -1,0 +1,72 @@
+contract_version: 3
+runtime: declarative
+id: conciliacao_notas_v3
+name: Conciliação de notas SAP e Prefeitura
+category: faturamento
+description: Compara presença das notas e valores, com tolerância de um centavo.
+project_path: projects/conciliacao_notas_v3
+entrypoint:
+  script: src/main.py
+required_files:
+  - id: sap
+    display_name: Exportação SAP
+    cli_argument: --sap
+    accepted_extensions: [xlsx]
+    required_columns: [Nº Nota Fiscal, Valor Bruto]
+    dtypes:
+      Nº Nota Fiscal: string
+      Valor Bruto: Float64
+  - id: prefeitura
+    display_name: Exportação Prefeitura
+    cli_argument: --prefeitura
+    accepted_extensions: [csv]
+    required_columns: [Numero NF, Valor Serviço]
+    dtypes:
+      Numero NF: string
+      Valor Serviço: Float64
+    read_options:
+      sep: ";"
+      encoding: utf-8-sig
+pipeline:
+  operations:
+    - operation: normalize_key
+      source: sap
+      target: sap_normalizado
+      parameters:
+        columns: [Nº Nota Fiscal]
+    - operation: normalize_key
+      source: prefeitura
+      target: prefeitura_normalizada
+      parameters:
+        columns: [Numero NF]
+    - operation: reconcile
+      source: sap_normalizado
+      target: confronto
+      parameters:
+        right: prefeitura_normalizada
+        left_on: Nº Nota Fiscal
+        right_on: Numero NF
+        cardinality: one_to_one
+        compare:
+          - left: Valor Bruto
+            right: Valor Serviço
+        tolerance: 0.01
+    - operation: filter
+      source: confronto
+      target: conciliadas
+      parameters:
+        condition: reconciliation_status == "matched"
+    - operation: filter
+      source: confronto
+      target: divergentes
+      parameters:
+        condition: reconciliation_status != "matched"
+    - operation: export
+      source: conciliadas
+      parameters:
+        file: conciliadas.xlsx
+    - operation: export
+      source: divergentes
+      parameters:
+        file: divergentes.xlsx
+outputs: [conciliadas.xlsx, divergentes.xlsx]

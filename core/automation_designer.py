@@ -6,6 +6,7 @@ from core.manifest_generator import ManifestGenerator
 from core.models import (
     AutomationAnalysis,
     AutomationGenerationResult,
+    PipelineDefinition,
 )
 from core.project_scaffolder import ProjectScaffolder
 from core.pipeline_validator import PipelineValidator
@@ -18,9 +19,23 @@ class AutomationDesigner:
     def __init__(self, ai_service: AIService | None = None):
         self.ai_service = ai_service or MockAIService()
 
-    def analyze(self, prompt: str) -> AutomationAnalysis:
+    def analyze(self, prompt: str, runtime: str = "external") -> AutomationAnalysis:
         log_automation_event("automation_requested", prompt=prompt)
         analysis = self.ai_service.analyze(prompt)
+        if runtime == "declarative":
+            from core.contract_builder import declarative_draft
+            from core.models import OperationStep
+
+            analysis.manifest_data = declarative_draft(analysis.manifest_data)
+            analysis.steps = [OperationStep.model_validate(step) for step in analysis.manifest_data["pipeline"]["operations"]]
+            analysis.pipeline_validation = PipelineValidator.validate(analysis.manifest_data)
+            analysis.viability = "Rascunho V3: revise fontes, parâmetros e destinos antes de publicar."
+            if analysis.execution_plan:
+                analysis.execution_plan.transformations = [
+                    {"order": index, **step.model_dump(mode="json")}
+                    for index, step in enumerate(analysis.steps, 1)
+                ]
+                analysis.execution_plan.approved = False
         log_automation_event(
             "automation_analyzed",
             project_id=analysis.project_id,
@@ -29,8 +44,8 @@ class AutomationDesigner:
         )
         return analysis
 
-    def generate_manifest(self, prompt: str) -> str:
-        analysis = self.analyze(prompt)
+    def generate_manifest(self, prompt: str, runtime: str = "external") -> str:
+        analysis = self.analyze(prompt, runtime=runtime)
         manifest = ManifestGenerator.validate(analysis.manifest_data)
         manifest_yaml = ManifestGenerator.to_yaml(manifest)
         log_automation_event(
@@ -57,7 +72,7 @@ class AutomationDesigner:
         manifest_data = dict(manifest_data)
         manifest_data.setdefault("pattern", pattern)
         manifest = ManifestGenerator.validate(manifest_data)
-        if manifest.steps:
+        if manifest.steps or manifest.runtime == "declarative":
             PipelineValidator.assert_valid(manifest.model_dump(mode="json"))
         analysis = analysis or self._analysis_from_manifest(manifest)
         artifacts = ProjectScaffolder.create_automation_project(
@@ -96,7 +111,7 @@ class AutomationDesigner:
             viability="Manifesto validado.",
             inputs=[item.model_dump() for item in manifest.required_files],
             outputs=manifest.outputs,
-            steps=manifest.steps,
+            steps=PipelineDefinition.from_manifest(manifest).operations,
             complexity="media" if len(manifest.required_files) > 1 else "baixa",
             project_id=manifest.id,
             project_name=manifest.name,
@@ -115,7 +130,7 @@ class AutomationDesigner:
     @staticmethod
     def _execution_plan_from_manifest(manifest):
         transformations = []
-        for index, step in enumerate(manifest.steps, start=1):
+        for index, step in enumerate(PipelineDefinition.from_manifest(manifest).operations, start=1):
             operation = step.operation
             transformations.append(
                 {
@@ -123,6 +138,8 @@ class AutomationDesigner:
                     "operation": operation,
                     "description": step.description,
                     "parameters": step.parameters,
+                    "source": step.source,
+                    "target": step.target,
                 }
             )
         return {

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -16,6 +16,7 @@ from core.enums import ExecutionStatus
 
 class EntryPoint(BaseModel):
     script: str
+    arguments: list[str] = Field(default_factory=list)
 
 
 class RequiredFile(BaseModel):
@@ -30,6 +31,10 @@ class RequiredFile(BaseModel):
     required_columns: list[str]
 
     cli_argument: str | None = None
+
+    dtypes: dict[str, str] = Field(default_factory=dict)
+
+    read_options: dict[str, Any] = Field(default_factory=dict)
 
 
 class Manifest(BaseModel):
@@ -47,6 +52,12 @@ class Manifest(BaseModel):
     description: str
 
     project_path: str
+
+    contract_version: Literal[1, 2, 3] = 1
+
+    runtime: Literal["external", "declarative"] = "external"
+    project_origin: Literal["managed", "existing"] = "managed"
+    python_executable: str | None = None
 
     timeout_seconds: int = Field(
         default=1800,
@@ -67,6 +78,29 @@ class Manifest(BaseModel):
     tags: list[str] = Field(
         default_factory=list
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_declarative_shape(cls, value: Any) -> Any:
+        if isinstance(value, dict) and value.get("runtime") == "declarative":
+            from core.pipeline_contract import validate_contract_shape
+
+            try:
+                validate_contract_shape(value, set(cls.model_fields))
+            except (TypeError, KeyError) as error:
+                raise ValueError("Estrutura inválida no contrato V3.") from error
+        return value
+
+    @model_validator(mode="after")
+    def validate_runtime_contract(self) -> "Manifest":
+        if self.runtime == "declarative":
+            from core.pipeline_contract import validate_contract
+
+            try:
+                validate_contract(self)
+            except (TypeError, KeyError) as error:
+                raise ValueError("Parâmetros com tipos inválidos no contrato V3.") from error
+        return self
 
 
 class ExecutionResult(BaseModel):
@@ -92,6 +126,8 @@ class ExecutionResult(BaseModel):
 
     uploaded_files: list[str] = Field(default_factory=list)
 
+    step_metrics: list[dict[str, Any]] = Field(default_factory=list)
+
 
 class RunProjectResult(BaseModel):
     status: str
@@ -103,12 +139,17 @@ class RunProjectResult(BaseModel):
 
 class AutomationRequest(BaseModel):
     prompt: str = Field(min_length=1)
+    runtime: Literal["external", "declarative"] = "external"
 
     manifest_data: dict[str, Any] | None = None
 
 
 class OperationStep(BaseModel):
     operation: str
+
+    source: str | None = None
+
+    target: str | None = None
 
     description: str = ""
 
@@ -157,6 +198,8 @@ class OperationStep(BaseModel):
                 "description",
                 "confidence",
                 "pending_confirmation",
+                "source",
+                "target",
             }
         }
         if operation in {"join", "reconcile"} and "key" not in parameters:
@@ -168,6 +211,8 @@ class OperationStep(BaseModel):
         default_confidence = "baixa" if pending or not has_evidence else "alta"
         return {
             "operation": operation,
+            "source": value.get("source"),
+            "target": value.get("target"),
             "description": value.get("description") or "",
             "parameters": parameters,
             "confidence": value.get("confidence") or default_confidence,

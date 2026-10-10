@@ -1,4 +1,6 @@
 import subprocess
+import os
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -7,13 +9,9 @@ from core.enums import ExecutionStatus
 from core.exceptions import TimeoutExecutionError
 from core.logger import log_execution_failure, log_execution_start, log_execution_success
 from core.manifest_loader import load_manifest
+from core import manifest_loader
 from core.models import ExecutionResult
 from core.settings import BASE_DIR
-from core.template_engine import TemplateEngine
-
-# Importando a validação inteligente que criamos no passo anterior
-# from core.validators import validate_input_file, MVPInputError
-
 
 class Executor:
 
@@ -51,6 +49,7 @@ class Executor:
 
         started_at = datetime.now()
         manifest = load_manifest(project_id)
+        declarative = getattr(manifest, "runtime", "external") == "declarative"
         timeout_seconds = getattr(manifest, "timeout_seconds", 1800)
 
         project_path = (
@@ -66,7 +65,7 @@ class Executor:
             script_path.relative_to(project_path)
         except ValueError as error:
             raise ValueError("O entrypoint precisa estar dentro da pasta do projeto.") from error
-        if not script_path.is_file():
+        if not declarative and not script_path.is_file():
             raise FileNotFoundError(f"Entrypoint não encontrado: {script_path}")
 
         if manifest.required_files and not files:
@@ -82,12 +81,25 @@ class Executor:
         )
 
         args = [
-            sys.executable,
+            getattr(manifest, "python_executable", None) or sys.executable,
             manifest.entrypoint.script,
+            *getattr(manifest.entrypoint, "arguments", []),
         ]
+        process_options = {}
+        if declarative:
+            project_path.mkdir(parents=True, exist_ok=True)
+            args = [sys.executable, "-m", "core.pipeline_engine", "--manifest",
+                    str((manifest_loader.MANIFESTS_PATH / f"{project_id}.yaml").resolve())]
+            environment = os.environ.copy()
+            environment["PYTHONPATH"] = os.pathsep.join(filter(None, [
+                str(Path(__file__).resolve().parents[1]), environment.get("PYTHONPATH")
+            ]))
+            process_options["env"] = environment
 
         for required_file in manifest.required_files:
             cli_argument = required_file.cli_argument
+            if declarative and not cli_argument:
+                cli_argument = f"--{required_file.id.replace('_', '-')}"
             if not cli_argument:
                 continue
 
@@ -102,18 +114,9 @@ class Executor:
                     f"Arquivo de entrada obrigatório '{required_file.id}' não encontrado: {file_path}"
                 )
 
-            # ==============================================
-            # AQUI ENTRA O FAIL-FAST (Validação antes de rodar)
-            # ==============================================
-            # if required_file.id == "clientes_csv": # Exemplo de validação específica
-            #     try:
-            #         validate_input_file(file_path, required_columns=["ID", "DATA", "VALOR"])
-            #     except MVPInputError as e:
-            #         raise ValueError(str(e)) from e # Transforma em erro de validação amigável
-
             args.extend([
                 cli_argument,
-                file_path,
+                str(Path(file_path).resolve()),
             ])
 
         try:
@@ -123,6 +126,7 @@ class Executor:
                 capture_output=True,
                 text=True,
                 timeout=timeout_seconds,
+                **process_options,
             )
         except subprocess.TimeoutExpired as error:
             duration_seconds = round((datetime.now() - started_at).total_seconds(), 2)
@@ -146,6 +150,11 @@ class Executor:
             
             # Mensagem que o usuário vai ver (amigável)
             user_friendly_error = Executor._parse_subprocess_error(result.stderr)
+            if declarative:
+                for line in reversed(result.stderr.splitlines()):
+                    if line.startswith("ValueError: Etapa "):
+                        user_friendly_error = line.removeprefix("ValueError: ")
+                        break
 
             log_execution_failure(
                 execution_id=None,
@@ -163,12 +172,16 @@ class Executor:
                 error_message=user_friendly_error, # Usuário vê a mensagem traduzida
             )
 
+        pipeline_result = {}
+        if declarative:
+            pipeline_result = json.loads(result.stdout.strip().splitlines()[-1])
+
         log_execution_success(
             execution_id=None,
             project_id=project_id,
             duration=duration_seconds,
             uploaded_files=list(files.keys()),
-            outputs=[],
+            outputs=pipeline_result.get("outputs", []),
             status="success",
         )
 
@@ -177,4 +190,6 @@ class Executor:
             project_id=project_id,
             status=ExecutionStatus.SUCCESS,
             duration_seconds=duration_seconds,
+            outputs=pipeline_result.get("outputs", []),
+            step_metrics=pipeline_result.get("steps", []),
         )

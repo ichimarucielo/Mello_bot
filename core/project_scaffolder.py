@@ -65,6 +65,8 @@ class ProjectScaffolder:
     @staticmethod
     def delete(manifest: Manifest) -> Path:
         project_folder = (BASE_DIR / manifest.project_path).resolve()
+        if manifest.project_origin == "existing":
+            return project_folder
         base_folder = BASE_DIR.resolve()
 
         if project_folder == base_folder:

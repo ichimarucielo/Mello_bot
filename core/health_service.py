@@ -33,7 +33,7 @@ class HealthService:
                 item["valid"] = True
                 project_path = (BASE_DIR / manifest.project_path).resolve()
                 item["project_path"] = project_path.is_dir()
-                item["entrypoint"] = (project_path / manifest.entrypoint.script).is_file()
+                item["entrypoint"] = manifest.runtime == "declarative" or (project_path / manifest.entrypoint.script).is_file()
                 item["outputs_configured"] = bool(manifest.outputs) and all(
                     output.strip() for output in manifest.outputs
                 )
@@ -127,7 +127,7 @@ class HealthService:
                 manifest = load_manifest(manifest_path.stem)
                 project_dir = (BASE_DIR / manifest.project_path).resolve()
                 project_exists = project_dir.is_dir()
-                entrypoint_exists = (
+                entrypoint_exists = manifest.runtime == "declarative" or (
                     project_dir / manifest.entrypoint.script
                 ).is_file()
                 outputs_configured = bool(manifest.outputs) and all(

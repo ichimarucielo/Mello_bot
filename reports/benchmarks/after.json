@@ -1,0 +1,398 @@
+{
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu_count": 16,
+  "synthetic": true,
+  "sequential": [
+    {
+      "rows": 10000,
+      "median_seconds": 0.048243,
+      "max_peak_process_mb": 92.48,
+      "runs": [
+        {
+          "rows": 10000,
+          "duration_seconds": 0.048691,
+          "peak_process_mb": 92.15,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 0.001369
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 0.002558
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 4e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 3e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        },
+        {
+          "rows": 10000,
+          "duration_seconds": 0.047796,
+          "peak_process_mb": 92.48,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 0.001352
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 0.002417
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 4e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 3e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        }
+      ]
+    },
+    {
+      "rows": 100000,
+      "median_seconds": 0.207751,
+      "max_peak_process_mb": 103.12,
+      "runs": [
+        {
+          "rows": 100000,
+          "duration_seconds": 0.208868,
+          "peak_process_mb": 103.12,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 100000,
+              "rows_out": 100000,
+              "duration_seconds": 0.002232
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 100000,
+              "rows_out": 10000,
+              "duration_seconds": 0.006717
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 100000,
+              "rows_out": 100000,
+              "duration_seconds": 5e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 3e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        },
+        {
+          "rows": 100000,
+          "duration_seconds": 0.206633,
+          "peak_process_mb": 103.0,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 100000,
+              "rows_out": 100000,
+              "duration_seconds": 0.001427
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 100000,
+              "rows_out": 10000,
+              "duration_seconds": 0.006328
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 100000,
+              "rows_out": 100000,
+              "duration_seconds": 4e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 3e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        }
+      ]
+    },
+    {
+      "rows": 300000,
+      "median_seconds": 0.63427,
+      "max_peak_process_mb": 117.97,
+      "runs": [
+        {
+          "rows": 300000,
+          "duration_seconds": 0.572995,
+          "peak_process_mb": 117.97,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 300000,
+              "rows_out": 300000,
+              "duration_seconds": 0.002468
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 300000,
+              "rows_out": 10000,
+              "duration_seconds": 0.017041
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 300000,
+              "rows_out": 300000,
+              "duration_seconds": 5e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 3e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        },
+        {
+          "rows": 300000,
+          "duration_seconds": 0.695545,
+          "peak_process_mb": 117.91,
+          "steps": [
+            {
+              "step": 1,
+              "operation": "calculate",
+              "source": "billing",
+              "target": "saldos",
+              "rows_in": 300000,
+              "rows_out": 300000,
+              "duration_seconds": 0.003404
+            },
+            {
+              "step": 2,
+              "operation": "aggregate",
+              "source": "saldos",
+              "target": "resumo",
+              "rows_in": 300000,
+              "rows_out": 10000,
+              "duration_seconds": 0.025572
+            },
+            {
+              "step": 3,
+              "operation": "export",
+              "source": "saldos",
+              "target": null,
+              "rows_in": 300000,
+              "rows_out": 300000,
+              "duration_seconds": 7e-06
+            },
+            {
+              "step": 4,
+              "operation": "export",
+              "source": "resumo",
+              "target": null,
+              "rows_in": 10000,
+              "rows_out": 10000,
+              "duration_seconds": 5e-06
+            }
+          ],
+          "control_matches": true,
+          "pandas": "3.0.6"
+        }
+      ]
+    }
+  ],
+  "concurrent": {
+    "processes": 2,
+    "rows_per_process": 100000,
+    "wall_seconds_including_startup": 3.018068,
+    "sum_individual_peaks_mb_upper_bound": 206.73,
+    "runs": [
+      {
+        "rows": 100000,
+        "duration_seconds": 0.261488,
+        "peak_process_mb": 103.14,
+        "steps": [
+          {
+            "step": 1,
+            "operation": "calculate",
+            "source": "billing",
+            "target": "saldos",
+            "rows_in": 100000,
+            "rows_out": 100000,
+            "duration_seconds": 0.002169
+          },
+          {
+            "step": 2,
+            "operation": "aggregate",
+            "source": "saldos",
+            "target": "resumo",
+            "rows_in": 100000,
+            "rows_out": 10000,
+            "duration_seconds": 0.010042
+          },
+          {
+            "step": 3,
+            "operation": "export",
+            "source": "saldos",
+            "target": null,
+            "rows_in": 100000,
+            "rows_out": 100000,
+            "duration_seconds": 6e-06
+          },
+          {
+            "step": 4,
+            "operation": "export",
+            "source": "resumo",
+            "target": null,
+            "rows_in": 10000,
+            "rows_out": 10000,
+            "duration_seconds": 4e-06
+          }
+        ],
+        "control_matches": true,
+        "pandas": "3.0.6"
+      },
+      {
+        "rows": 100000,
+        "duration_seconds": 0.243171,
+        "peak_process_mb": 103.59,
+        "steps": [
+          {
+            "step": 1,
+            "operation": "calculate",
+            "source": "billing",
+            "target": "saldos",
+            "rows_in": 100000,
+            "rows_out": 100000,
+            "duration_seconds": 0.002281
+          },
+          {
+            "step": 2,
+            "operation": "aggregate",
+            "source": "saldos",
+            "target": "resumo",
+            "rows_in": 100000,
+            "rows_out": 10000,
+            "duration_seconds": 0.010228
+          },
+          {
+            "step": 3,
+            "operation": "export",
+            "source": "saldos",
+            "target": null,
+            "rows_in": 100000,
+            "rows_out": 100000,
+            "duration_seconds": 6e-06
+          },
+          {
+            "step": 4,
+            "operation": "export",
+            "source": "resumo",
+            "target": null,
+            "rows_in": 10000,
+            "rows_out": 10000,
+            "duration_seconds": 4e-06
+          }
+        ],
+        "control_matches": true,
+        "pandas": "3.0.6"
+      }
+    ]
+  },
+  "method": "CSV read + calculation + 10000-group aggregation + detail/summary exports. Each worker is fresh. Duration excludes data generation/import; peak includes process imports, generation and validation. Concurrent peak sum is an upper bound, not simultaneous sampled RSS."
+}

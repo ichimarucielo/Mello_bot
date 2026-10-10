@@ -1,0 +1,163 @@
+{
+  "reference_root": "C:\\Users\\felip\\ia_quarteto-",
+  "baseline_commit": "efce495",
+  "baseline_sha256": "eb75f9aaa72c3a742cf09f8ea2faee09036f7db3fb5f8facd0761cdcf32f190e",
+  "pandas": "3.0.1",
+  "input_sha256": {
+    "C:\\Users\\felip\\ia_quarteto-\\data\\raw\\prefeitura\\469741B2AESET2026.csv": "8e427bc3f4b97f23d8c228fb443aa26e0ce92aaff948080497be9f36fea7239e",
+    "C:\\Users\\felip\\ia_quarteto-\\data\\raw\\fs10n\\fs10n.xlsx": "b5ab46f2de386a82055674f5c0c9bd4787ee67c90f4b06ae328eeb97e0e3eaa3",
+    "C:\\Users\\felip\\ia_quarteto-\\data\\raw\\zsd008\\ZSD008.XLSX": "e790bbaa63a782020691ce307bdd934f28d661430cb06694331e519f69aef77e"
+  },
+  "input_checks": {
+    "data/raw/prefeitura/469741B2AESET2026.csv": true,
+    "data/raw/fs10n/fs10n.xlsx": true,
+    "data/raw/zsd008/ZSD008.XLSX": true
+  },
+  "reference_sheet_checks": {
+    "Check_Faturamento.xlsx/SAP x Prefeitura": true,
+    "Check_Faturamento.xlsx/Prefeitura Emitidas": true,
+    "Check_Faturamento.xlsx/Notas Emitidas Razao": true,
+    "Check_Faturamento.xlsx/Estornadas Razao": true,
+    "Check_Faturamento.xlsx/Prefeitura Canceladas": true,
+    "Check_Faturamento.xlsx/Cancelamentos": true,
+    "Check_Faturamento.xlsx/Excecoes": true,
+    "Report_Faturamento.xlsx/SAP x Prefeitura": true,
+    "Report_Faturamento.xlsx/Notas Emitidas": true,
+    "Report_Faturamento.xlsx/Nao_Conciliadas": true,
+    "Report_Faturamento.xlsx/Setup": true,
+    "Report_Faturamento.xlsx/Contratos Cielo": true
+  },
+  "prefeitura_csv": {
+    "encoding": "latin1",
+    "sep": ";",
+    "decimal": ",",
+    "thousands": "."
+  },
+  "profiles": {
+    "prefeitura": {
+      "rows": 2230,
+      "columns": [
+        "id_notafiscal",
+        "Data NF",
+        "Data Base NF",
+        "Data RPS",
+        "Série RPS",
+        "Numero NF",
+        "Numerp RPS",
+        "CNPJ",
+        "Tomador",
+        "Tomador Endereco",
+        "Tomador Nro Endereco",
+        "Tomador Comp. Endereco",
+        "Tomador Bairro",
+        "Tomador Cidade",
+        "Tomador UF",
+        "Tomador Pais",
+        "Tomador CEP",
+        "Código Servico",
+        "Aliquota",
+        "ISSQN Retido",
+        "Discriminacao Serviço",
+        "Valor Serviço",
+        "Valor Previsto ISSQN",
+        "IRRF",
+        "PIS",
+        "Cofins",
+        "CSSL",
+        "Total NF",
+        "Valor Fatura",
+        "Valor Não Incluso na B.C.",
+        "Nf Ativa",
+        "NF Substituida por",
+        "Código de Autenticidade",
+        "Chave de acesso da NFS-e"
+      ],
+      "key": "Numero NF",
+      "invalid_keys": 0,
+      "unique_valid_keys": 2230,
+      "duplicate_key_rows": 0,
+      "duplicate_key_groups": 0,
+      "total_amount": 32472678.450000007,
+      "null_amounts": 0
+    },
+    "zsd008": {
+      "rows": 885,
+      "columns": [
+        "Razão Social",
+        "CNPJ",
+        "Descrição",
+        "Nº Nota Fiscal",
+        "N° RPS",
+        "Fatura Billing",
+        "Data RPS",
+        "Valor Bruto",
+        "Período",
+        "Data Vencimento",
+        "Discriminação",
+        "Link  NFS-e",
+        "Link  Boleto",
+        "Qtde Transação",
+        "Preço Unitário",
+        "Substituição"
+      ],
+      "key": "Nº Nota Fiscal",
+      "invalid_keys": 0,
+      "unique_valid_keys": 627,
+      "duplicate_key_rows": 421,
+      "duplicate_key_groups": 163,
+      "total_amount": 2442882.38,
+      "null_amounts": 0
+    },
+    "fs10n": {
+      "rows": 903,
+      "columns": [
+        "Símb.prtds.em aberto/comp",
+        "Conta",
+        "Data do documento",
+        "Atribuição",
+        "Cód.Razão Especial",
+        "Referência",
+        "Ano/Mês",
+        "Data de lançamento",
+        "Tipo de documento",
+        "Nº documento",
+        "Texto",
+        "Montante em moeda interna",
+        "Centro custo",
+        "Empresa",
+        "Centro de lucro"
+      ]
+    }
+  },
+  "reference_unmatched": {
+    "rows": 1611,
+    "columns": [
+      "Status Conciliação",
+      "Tipo Exceção",
+      "NF Prefeitura",
+      "NF Billing",
+      "Cliente Prefeitura",
+      "Cliente Billing",
+      "Valor Prefeitura",
+      "Valor Billing",
+      "Diferença",
+      "Motivo",
+      "Status NF Prefeitura"
+    ],
+    "dtypes": [
+      "str",
+      "str",
+      "str",
+      "object",
+      "str",
+      "str",
+      "float64",
+      "float64",
+      "float64",
+      "str",
+      "str"
+    ],
+    "sha256": "4eeddc5125139664cddc80e3c2513934ed75cc1bde93e9b0fc82e67a4956c6fc"
+  },
+  "rule": "Presença por NF normalizada; agrupar e somar duplicidades; excluir chaves vazias/nan/none/0; incluir canceladas; valores não definem ausência."
+}

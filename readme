@@ -1,18 +1,62 @@
 # MELLO BOT
 
-Plataforma para criação, governança, execução e monitoramento de ETLs orientados por manifesto.
+Plataforma para criar, cadastrar e operar automações por contrato. O MVP combina
+um motor declarativo V3 para novas rotinas com execução externa de projetos Python
+já implementados, usando uma interface e um catálogo comuns.
+
+## Valor do MVP e indicadores
+
+O valor esperado é reduzir o esforço de operação e integração, reaproveitar
+regras testadas e tornar resultados conferíveis. Esses ganhos de produtividade
+ainda precisam de baseline operacional; os resultados comprovados hoje são:
+
+| Evidência | Resultado | Fonte |
+| --- | --- | --- |
+| Piloto SAP × Prefeitura | 1.611 exceções equivalentes à referência nos 11 campos | [Comparação](reports/pilot/comparison.json) |
+| Reaproveitamento | Seis contratos validados disponíveis na biblioteca | [Exemplos](examples/README.md) |
+| Projetos existentes | Cadastro sem alterar código, com argumentos CLI e Python próprios | [Integração](knowledge/07_EXISTING_PROJECTS.md) |
+| Otimização do motor | Redução de 35,16% na mediana do ensaio de saldo com 300 mil linhas | [Capacidade medida](reports/MIGRACAO_V3.md) |
+| Regressões | 209 testes passaram; uma integração opcional de SharePoint ignorada | Suíte validada em 10/10/2026 |
+
+Leia a [análise de valor com narrativas prontas](reports/ANALISE_DE_VALOR.md) e
+o [catálogo de KPIs](reports/CATALOGO_KPIS.md). Eles distinguem dados medidos,
+metas propostas e coleta necessária. Incluem cobertura por fonte, qualidade das
+chaves, concentração de exceções, desempenho, esforço humano e integração de projetos.
+
+Os resultados do piloto não comprovam perdas financeiras nem economia monetária.
+Benchmark local não é SLA de produção. O histórico técnico não substitui o aceite
+de negócio nem a homologação corporativa.
+
+## Motor declarativo V3
+
+Novos contratos podem usar `contract_version: 3` e `runtime: declarative` para
+executar fórmulas, filtros, agrupamentos e conciliações pelo motor compartilhado,
+sem repetir código de transformação em cada projeto. As automações existentes
+mantêm o runtime externo por padrão. Consulte
+[contratos V3](knowledge/06_DECLARATIVE_CONTRACTS.md) e os exemplos em
+`examples/contracts/` para criar e validar novas rotinas.
 
 ## Visão geral
 
-O MELLO BOT é uma camada operacional para ETLs que recebem arquivos, validam entradas, executam um processamento externo e produzem artefatos de saída. O objetivo principal é evitar que cada ETL tenha que implementar sua própria UI de upload, validação, histórico, diagnóstico e governança.
+O MELLO BOT é uma camada operacional para automações que recebem arquivos,
+validam entradas, processam dados e produzem artefatos de saída. O objetivo é
+evitar que cada rotina implemente sua própria interface de upload, validação,
+histórico e diagnóstico.
 
-O repositório não é o ETL de negócio em si. Ele é a plataforma de execução e controle. O núcleo em `core/` organiza a descoberta de projetos, o contrato com o manifesto, o fluxo de validação, a execução do ETL externo, o registro do histórico e a verificação de outputs. Sobre esse núcleo, o **MELLO AI / Automation Designer** interpreta um pedido em linguagem natural e gera manifesto, scaffold e `README.md` de um novo projeto.
+O núcleo em `core/` organiza contratos, validação, execução, histórico e
+verificação de outputs. No V3, o YAML combina operações e fórmulas do motor
+compartilhado. No runtime externo, a automação conserva seu script. O **MELLO AI**
+oferece biblioteca, importação de YAML e análise local por regras para criação
+assistida; rascunhos precisam de revisão e aprovação antes da publicação.
 
-A lógica de negócio dos ETLs fica em projetos externos (ou em scaffolds gerados em `projects/`), referenciados pelos manifestos em `manifests/`.
+As regras V3 ficam no contrato e nas operações compartilhadas. As regras de
+projetos externos permanecem nesses projetos. Ambos entram no catálogo por
+manifestos em `manifests/`. Uma LLM não é necessária para o MVP atual.
 
 ## Estado do projeto
 
-Este repositório representa uma V1 funcional, com arquitetura enxuta e foco em operação local.
+Este repositório representa um MVP funcional de operação local. V3 identifica
+a versão do contrato declarativo, não uma homologação de produção.
 
 Funcionalidades implementadas:
 
@@ -29,15 +73,26 @@ Funcionalidades implementadas:
 - resolução genérica de documentos por catálogo com fallback para documentos descritos livremente
 - manifesto V2 compatível com `steps` legado e `pipeline.operations`
 - abstração de storage com backend local e ponto de extensão para SharePoint
+- motor V3 com fórmulas restritas, datasets por source/target e métricas por etapa
+- revisão V3 na interface, biblioteca de seis contratos e importação de YAML
+- exportação explícita de CSV ou XLSX, incluindo múltiplas abas por dataset
+- cadastro de projetos Python existentes pela Administração e API, sem gerar ou alterar seus scripts
+- Python próprio e argumentos fixos para projetos externos; remoção do cadastro preserva a pasta original
+- piloto real SAP × Prefeitura validado e ensaios de capacidade reproduzíveis
+- análise de valor e catálogo de KPIs com evidências e necessidades de coleta
 
 Limitações conhecidas:
 
 - não existe autenticação ou autorização
 - não há fila distribuída, queue ou workers assíncronos em produção (execução assíncrona usa `BackgroundTasks` do FastAPI)
-- execução local e single-process
+- execução local; subprocessos podem executar em paralelo, mas não há scheduler distribuído de produção
+- motor Pandas em memória; capacidade depende do volume, schema, junções e formato de exportação
+- trava por projeto no motor V3; publicação de vários arquivos não é uma transação única
 - os ETLs reais podem ficar fora do repositório e precisam existir em `project_path`
 - a validação de arquivos aceita CSV e XLSX; XLS ainda aparece em alguns fluxos, mas não é totalmente suportado pelo validador
 - o `MockAIService` é um analisador determinístico local; não há integração com um provedor de IA real (Azure OpenAI, OpenAI etc.) nesta versão
+- esforço humano, benefício econômico, aceite de negócio e ciclo de resolução de exceções ainda precisam de coleta específica
+- status success do subprocesso não comprova, sozinho, completude das saídas ou aceite da entrega
 
 ## Quem usa o sistema
 
@@ -45,7 +100,7 @@ O ecossistema é composto por:
 
 - `frontend/app.py`: interface Streamlit para operação do operador (visão geral, MELLO AI, projetos, execuções, histórico, outputs, administração e diagnóstico)
 - `api/app.py`: API REST para integração e automação
-- `core/`: regra de negócio, validação, execução, persistência e motor de IA de automações
+- `core/`: operações compartilhadas, contratos, validação, execução, persistência e criação assistida por regras
 - `manifests/*.yaml`: contratos que definem cada ETL
 - `knowledge/`: playbook e padrões de domínio usados como referência (por pessoas e por agentes de IA)
 - projetos externos ou gerados em `projects/`: ETLs reais, frequentemente em diretórios paralelos ao repositório
@@ -63,8 +118,14 @@ Cada manifesto define:
 - `project_path`: caminho do projeto ETL (externo ou gerado em `projects/`)
 - `timeout_seconds`: tempo máximo de execução do ETL (padrão 1800s)
 - `entrypoint.script`: script que será executado
+- `entrypoint.arguments`: argumentos fixos opcionais de projetos externos
+- `runtime`: external para script próprio ou declarative para o motor V3
+- `contract_version`: versão do formato; V3 para contratos declarativos
+- `project_origin`: managed para projetos gerados ou existing para projetos cadastrados
+- `python_executable`: Python próprio opcional para projetos externos
 - `required_files`: arquivos esperados e regras de validação (`accepted_extensions`, `required_columns`, `critical_columns`, `cli_argument`)
 - `steps`: lista opcional de passos de um pipeline declarativo (normalize, join, filter, aggregate, reconcile, export etc.), usada pelo MELLO AI
+- `pipeline.operations`: etapas V3 com operation, source, target e parameters; V3 não duplica regras em steps
 - `outputs`: artefatos esperados após a execução
 - `tags`: rótulos livres para categorização
 
@@ -82,7 +143,7 @@ Streamlit / API REST
 Registry Validator Executor
   |      |      |
   v      v      v
-Manifest  Inputs  ETL externo
+Manifest  Inputs  Runtime externo / motor V3
                   |
                   v
           OutputValidator
@@ -108,7 +169,7 @@ Prompt -> AutomationDesigner -> AIService (MockAIService)
 2. O usuário seleciona um projeto na interface ou via API.
 3. Os arquivos são recebidos e mapeados no `UploadMapper`.
 4. O `Validator` verifica extensão, presença e colunas obrigatórias.
-5. O `Executor` prepara os argumentos e dispara o ETL externo em subprocesso, respeitando `timeout_seconds`.
+5. O `Executor` dispara o script externo ou o motor V3 em subprocesso, respeitando `timeout_seconds`.
 6. O `OutputValidator` confirma se os arquivos esperados foram gerados.
 7. O `ExecutionLogger` grava status, duração, arquivos e outputs em `storage/mello.db`.
 8. O histórico é lido por `HistoryService` para exibição em telas e APIs.
@@ -122,9 +183,9 @@ um documento específico; essas sugestões vivem nos perfis YAML de `knowledge/d
 1. O usuário descreve o que precisa em linguagem natural (ex.: "recebo um Excel de faturamento e preciso comparar com SAP").
 2. `AutomationDesigner.analyze` delega ao `AIService` (implementação atual: `MockAIService`).
 3. O `DocumentResolver` consulta o `DocumentCatalog` (perfis em `knowledge/documents/`) e usa `GenericDocumentDetector` como fallback para identificar entradas, chaves e operações.
-4. O resultado é uma `AutomationAnalysis` com diagnóstico, viabilidade, inputs, outputs, passos (`steps`) e um `manifest_data` sugerido.
-5. `ManifestGenerator` aceita `steps` legado ou `pipeline.operations`, convergindo ambos para `PipelineDefinition`; o `PipelineValidator` verifica coerência estrutural.
-6. `ProjectScaffolder.create_automation_project` gera o projeto usando o template correspondente ao `pattern` (genérico, conciliação, consolidação, Power BI, antifraude ou validação).
+4. O resultado é uma `AutomationAnalysis`; com runtime declarative, o Contract Builder converte a análise em rascunho V3 com fontes, destinos e parâmetros pendentes de revisão.
+5. A interface permite revisar o contrato. `ManifestGenerator` e `PipelineValidator` validam estrutura e operações; V3 usa somente `pipeline.operations`. No legado, steps e pipeline são normalizados para compatibilidade.
+6. `ProjectScaffolder` gera YAML, README e entrypoint. No V3, o entrypoint é um launcher do motor; no legado, usa o template correspondente ao pattern.
 7. O manifesto gerado é publicado em `manifests/<project_id>.yaml`, tornando o projeto imediatamente disponível para execução normal.
 
 ### Camada de conhecimento e domínio
@@ -167,7 +228,8 @@ pipeline:
         group_by: documento
 ```
 
-As duas formas são normalizadas para `Manifest.steps` e `PipelineDefinition.operations`.
+No legado, as duas formas são normalizadas para `Manifest.steps` e
+`PipelineDefinition.operations`. No V3, somente `pipeline.operations` é usado.
 
 ### Storage
 
@@ -191,18 +253,22 @@ Toda automação criada pelo MELLO AI segue este ciclo:
 3. **Revisar**: o usuário pode editar nome, etapas, formato de entrega e outputs.
 4. **Aprovar**: a criação do projeto exige aprovação humana explícita do Execution Plan.
 5. **Gerar**: o manifesto é validado e o scaffold cria `main.py`, `README.md` e `manifest.yaml`.
-6. **Executar**: os inputs são validados e o entrypoint é regenerado a partir do manifesto antes do subprocesso.
-7. **Confirmar**: o `OutputValidator` verifica todos os outputs declarados antes de reportar sucesso.
+6. **Executar**: o Executor usa o contrato publicado; no V3 ele chama diretamente o motor. Scripts de projetos existentes são preservados.
+7. **Conferir**: o `OutputValidator` identifica outputs encontrados e ausentes. A completude e o aceite de negócio devem ser avaliados junto ao status técnico.
 8. **Disponibilizar**: os arquivos encontrados aparecem no histórico e na área de Outputs.
 
-O manifesto é a fonte de verdade do projeto. Isso permite corrigir ou atualizar um pipeline sem depender de um `main.py` antigo. O executor também recria automaticamente o entrypoint gerenciado quando necessário, usando o `pattern` salvo no manifesto.
+No V3, alterações de regras ficam no YAML e não exigem gerar transformação
+Python por projeto. O Executor lê o contrato publicado em `manifests/`; o launcher
+local lê `manifest.yaml` na pasta do projeto. Mantenha as cópias sincronizadas
+quando editar manualmente. O cadastro de uma automação existente publica o
+contrato e mantém sua implementação original.
 
 Para análises com múltiplos resultados, o usuário pode escolher entre:
 
 - **outputs separados**, gerando um arquivo por análise;
 - **workbook único**, gerando um `.xlsx` com uma aba para cada análise.
 
-Os campos opcionais usados para isso são:
+Os campos opcionais usados no legado são:
 
 ```yaml
 pattern: reconciliation
@@ -214,7 +280,20 @@ workbook_sheets:
   - nfs_novas.xlsx
 ```
 
-O endpoint legado `/execute/{project_id}` também valida os outputs antes de retornar sucesso. A execução por upload usa o mesmo `Orchestrator`, `Executor` e `OutputValidator`.
+No V3, use `export.parameters.sheets` para declarar cada aba e seu dataset.
+A execução por upload usa `Orchestrator`, `Executor` e `OutputValidator`.
+
+### Cadastro de automações prontas
+
+Em **Administração → Cadastrar automação existente**, informe pasta, script,
+argumentos, entradas e saídas ou carregue um YAML. A inspeção é estática; o cadastro
+não executa o script nem instala dependências. O MVP aceita scripts Python com
+CLI, CSV/XLSX como uploads e Python próprio já preparado. Veja o
+[contrato de integração](knowledge/07_EXISTING_PROJECTS.md).
+
+API: `POST /projects/external/inspect` e `POST /projects/external` com
+`manifest_data` e aprovação. O primeiro inspeciona; o segundo publica o cadastro.
+Remover um projeto existing do catálogo preserva seus arquivos originais.
 
 ## Estrutura do repositório
 
@@ -333,8 +412,13 @@ outputs:
 | `category` | categoria da operação |
 | `description` | descrição funcional do projeto |
 | `project_path` | caminho do ETL, relativo à raiz do repositório (externo ou em `projects/`) |
+| `runtime` | external para script próprio; declarative para motor V3 |
+| `contract_version` | versão do contrato; V3 para o motor declarativo |
+| `project_origin` | managed para gerados; existing para cadastrados e preservados na remoção |
 | `timeout_seconds` | tempo máximo de execução em segundos (padrão `1800`) |
 | `entrypoint.script` | script executado pelo `Executor` |
+| `entrypoint.arguments` | argumentos fixos opcionais de scripts externos |
+| `python_executable` | caminho absoluto do Python próprio opcional de um projeto externo |
 | `required_files` | arquivos esperados e regras de validação |
 | `accepted_extensions` | extensões aceitas para cada input (`csv` ou `xlsx`) |
 | `required_columns` | colunas mínimas exigidas |
@@ -621,7 +705,7 @@ Falhas de entrada são identificadas antes da execução sempre que possível, e
 ## Limitações e cuidados operacionais
 
 - Não há autenticação ou autorização; qualquer processo com acesso à API pode tentar executar projetos e baixar outputs.
-- A execução usa `sys.executable` e subprocesso local, com o diretório de trabalho do ETL externo.
+- A execução usa subprocesso local e `sys.executable`, ou o Python próprio declarado para um projeto externo, com a pasta do projeto como diretório de trabalho.
 - Os manifestos e os ETLs são código/configuração confiáveis da instalação; não se deve permitir edição livre por usuários não confiáveis.
 - O download de outputs deve ser usado apenas com nomes declarados no manifesto e com uma instalação protegida, pois a API é local e ainda não oferece uma camada de autorização.
 - O frontend mostra a administração de manifestos, mas a persistência de uma nova versão não altera automaticamente todos os artefatos ou dependências do ETL externo.
@@ -744,6 +828,29 @@ Nenhuma licença foi definida neste repositório até o momento.
 
 ## Resumo executivo
 
-O MELLO BOT é uma plataforma de orquestração local para ETLs orientados por manifesto, com dashboard, API, motor de criação assistida por IA e fluxo de execução baseado em contrato. Sua principal força está em padronizar a operação dos ETLs sem acoplar lógica de negócio ao núcleo, e em acelerar a criação de novos projetos a partir de um pedido em linguagem natural. Sua principal dependência é a existência dos projetos externos (ou do scaffold gerado) e do manifesto correto.
+O MELLO BOT padroniza a operação de automações por contrato, combinando motor
+V3, projetos Python existentes, interface, API e histórico técnico. A biblioteca
+e a criação assistida por regras permitem preparar novas rotinas; contratos e
+resultados são revisados antes da publicação. Os ganhos operacionais propostos
+serão medidos com baseline de esforço humano, qualidade da entrega e integração.
 
-Em outras palavras: o projeto central é o motor de governança, criação e execução; os ETLs reais continuam sendo responsáveis pela transformação de dados.
+O projeto central coordena governança, criação e execução. ETLs externos mantêm
+suas transformações; contratos V3 executam operações do motor compartilhado.
+O piloto SAP × Prefeitura, a biblioteca e as medições estão documentados em
+`reports/MIGRACAO_V3.md`.
+
+Automações Python já implementadas podem ser cadastradas em **Administração →
+Cadastrar automação existente**, com sua pasta, script, argumentos, entradas e
+saídas. Esse fluxo publica o contrato e preserva o código original. Consulte
+`knowledge/07_EXISTING_PROJECTS.md` e `examples/external_project.yaml`.
+
+A [análise de valor](reports/ANALISE_DE_VALOR.md) traz seis narrativas preenchidas
+com o piloto. O [catálogo de KPIs](reports/CATALOGO_KPIS.md) especifica indicadores,
+fontes e metas propostas. Para atualizar os agregados do piloto e dos benchmarks:
+
+```powershell
+python scripts/analyze_value.py
+```
+
+O comando gera `reports/value/metrics.json`. Horas poupadas, economia e SLA de
+produção permanecem sem estimativa até haver coleta operacional adequada.

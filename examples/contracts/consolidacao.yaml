@@ -1,0 +1,54 @@
+contract_version: 3
+runtime: declarative
+id: consolidacao_v3
+name: Consolidação de bases
+category: financeiro
+description: Une bases de mesmo schema e soma por cliente. Duplicidades são preservadas;
+  use union apenas após revisar colunas.
+project_path: projects/consolidacao_v3
+entrypoint:
+  script: src/main.py
+required_files:
+- id: base_a
+  display_name: base_a
+  accepted_extensions:
+  - csv
+  required_columns: &id001
+  - cliente
+  - valor
+- id: base_b
+  display_name: base_b
+  accepted_extensions:
+  - csv
+  required_columns: *id001
+pipeline:
+  operations:
+  - operation: consolidate
+    source: base_a
+    target: consolidada
+    parameters:
+      sources:
+      - base_b
+      schema: strict
+  - operation: aggregate
+    source: consolidada
+    target: resumo
+    parameters:
+      group_by: cliente
+      aggregations:
+        valor_total:
+          column: valor
+          function: sum
+  - operation: export
+    source: consolidada
+    target: null
+    parameters:
+      file: consolidada.csv
+  - operation: export
+    source: resumo
+    target: null
+    parameters:
+      file: resumo.csv
+outputs:
+- consolidada.csv
+- resumo.csv

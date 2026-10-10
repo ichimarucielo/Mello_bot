@@ -1,0 +1,62 @@
+contract_version: 3
+runtime: declarative
+id: aging_v3
+name: Aging de recebíveis
+category: financeiro
+description: Dias corridos; data de referência explícita; datas ausentes rejeitadas;
+  faixas 0/30/60/90 dias.
+project_path: projects/aging_v3
+entrypoint:
+  script: src/main.py
+required_files:
+- id: titulos
+  display_name: titulos
+  accepted_extensions:
+  - csv
+  required_columns:
+  - cliente
+  - vencimento
+  - data_referencia
+  - valor
+pipeline:
+  operations:
+  - operation: calculate
+    source: titulos
+    target: dias
+    parameters:
+      column: dias_atraso
+      formula: days_between(data_referencia, vencimento)
+  - operation: validate
+    source: dias
+    target: datas_validas
+    parameters:
+      condition: not is_null(dias_atraso)
+  - operation: calculate
+    source: datas_validas
+    target: faixas
+    parameters:
+      column: faixa
+      formula: where(dias_atraso <= 0, "nao_vencido", where(dias_atraso <= 30, "1_30",
+        where(dias_atraso <= 60, "31_60", where(dias_atraso <= 90, "61_90", "mais_90"))))
+  - operation: aggregate
+    source: faixas
+    target: resumo
+    parameters:
+      group_by: faixa
+      aggregations:
+        valor_total:
+          column: valor
+          function: sum
+  - operation: export
+    source: faixas
+    target: null
+    parameters:
+      file: aging_detalhe.csv
+  - operation: export
+    source: resumo
+    target: null
+    parameters:
+      file: aging_resumo.csv
+outputs:
+- aging_detalhe.csv
+- aging_resumo.csv

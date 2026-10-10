@@ -16,6 +16,7 @@ from api.schemas import (
     RunResponse,
     SharePointRequest,
     SharePointResponse,
+    ExternalProjectRequest,
 )
 from core.executor import Executor
 from core.orchestrator import Orchestrator
@@ -38,12 +39,34 @@ app = FastAPI(
 )
 
 
+@app.post("/projects/external/inspect")
+def inspect_external_project(request: ExternalProjectRequest):
+    from core.external_project_service import ExternalProjectService
+    try:
+        return ExternalProjectService.inspect(request.manifest_data)
+    except (ValueError, OSError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/projects/external", status_code=201)
+def register_external_project(request: ExternalProjectRequest):
+    from core.external_project_service import ExternalProjectService
+    if not request.approved:
+        raise HTTPException(status_code=409, detail="Revise e aprove o contrato do projeto existente.")
+    try:
+        return ExternalProjectService.register(request.manifest_data)
+    except FileExistsError as error:
+        raise HTTPException(status_code=409, detail="Já existe um projeto com este ID.") from error
+    except (ValueError, OSError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 @app.post(
     "/ai/analyze",
     response_model=AIAnalyzeResponse,
 )
 def analyze_automation(request: AutomationRequest):
-    analysis = AutomationDesigner().analyze(request.prompt)
+    analysis = AutomationDesigner().analyze(request.prompt, runtime=request.runtime)
     return AIAnalyzeResponse.model_validate(analysis.model_dump(mode="json"))
 
 
@@ -55,7 +78,10 @@ def generate_automation_manifest(request: AutomationRequest):
     if request.manifest_data:
         manifest = ManifestGenerator.validate(request.manifest_data)
         return {"manifest": ManifestGenerator.to_yaml(manifest)}
-    return {"manifest": AutomationDesigner().generate_manifest(request.prompt)}
+    try:
+        return {"manifest": AutomationDesigner().generate_manifest(request.prompt, runtime=request.runtime)}
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.post(
@@ -504,4 +530,3 @@ async def test_upload(
             for file in files
         ]
     }
-

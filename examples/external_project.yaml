@@ -1,0 +1,21 @@
+id: automacao_existente
+name: Automação existente
+category: operacional
+description: Projeto Python já implementado, registrado por contrato.
+runtime: external
+project_origin: existing
+project_path: C:/automacoes/meu_projeto
+entrypoint:
+  script: src/main.py
+  arguments: [--modo, mensal]
+# Opcional: caminho absoluto do Python de um ambiente já preparado.
+# python_executable: C:/automacoes/meu_projeto/.venv/Scripts/python.exe
+timeout_seconds: 1800
+required_files:
+  - id: billing
+    display_name: Billing
+    cli_argument: --billing
+    accepted_extensions: [csv, xlsx]
+    required_columns: [cliente, valor]
+outputs: [resultado.xlsx]
+output_folder: data/output

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Any
 
 from core.models import ExecutionPlan
@@ -54,6 +54,7 @@ class HistoryResponse(BaseModel):
     error_message: str | None = None
     uploaded_files: list[str] = []
     outputs: list[str] = []
+    step_metrics: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class CreateExecutionRequest(BaseModel):
@@ -115,6 +116,11 @@ class SharePointRequest(BaseModel):
     sharepoint_id: int
     title: str
     request: str
+
+
+class ExternalProjectRequest(BaseModel):
+    manifest_data: dict[str, Any]
+    approved: bool = False
 
 
 class SharePointResponse(BaseModel):
