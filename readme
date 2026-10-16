@@ -70,6 +70,30 @@ O freeze anterior foi preservado como evidência em
 [requirements-before.txt](reports/cleanup/requirements-before.txt), sem uso na instalação padrão.
 O teste de SharePoint é opcional; o backend de storage SharePoint ainda exige implementação.
 
+## Executar anexos de uma solicitação externa
+
+O Desktop pode baixar os anexos do OneDrive para uma pasta exclusiva por solicitação,
+fora do código, e chamar o catálogo pelo ID do projeto:
+
+```powershell
+python -m core.run_automation --project ia_quarteto --input-dir "C:\dev\mello_execucao_5" --check-only
+python -m core.run_automation --project ia_quarteto --input-dir "C:\dev\mello_execucao_5"
+```
+
+Execute a partir da raiz do MELLO. No Power Automate Desktop, substitua o número
+por `%ExecucaoID%`. A primeira chamada apenas confere as entradas. A segunda usa
+o orquestrador, registra o resultado e retorna JSON com os arquivos e a pasta de saída.
+O modo de execução retorna código 1 se houver falha; o fluxo deve conferir esse código.
+
+A identificação usa extensão e colunas obrigatórias do manifesto, sem depender
+do nome do arquivo ou do prefixo acrescentado pelo SharePoint. Entradas ausentes,
+duplicadas, ambíguas ou sem as colunas declaradas impedem a execução. A pasta deve
+conter somente os anexos daquela solicitação. Os caminhos do projeto Python
+cadastrado precisam existir na máquina executora. Os outputs continuam na pasta
+declarada pelo projeto; execute este MVP em sequência, pois projetos externos
+podem compartilhar arquivos de saída. O envio dos resultados ao OneDrive é uma
+etapa separada do fluxo e não é feito por esse comando.
+
 ## Arquitetura e fluxo
 
 ```text
