@@ -38,7 +38,7 @@
         "target": "prefeitura_chave",
         "rows_in": 2230,
         "rows_out": 2230,
-        "duration_seconds": 0.001414
+        "duration_seconds": 0.001052
       },
       {
         "step": 2,
@@ -47,7 +47,7 @@
         "target": "prefeitura_normalizado",
         "rows_in": 2230,
         "rows_out": 2230,
-        "duration_seconds": 0.002081
+        "duration_seconds": 0.00131
       },
       {
         "step": 3,
@@ -56,7 +56,7 @@
         "target": "prefeitura_valido",
         "rows_in": 2230,
         "rows_out": 2230,
-        "duration_seconds": 0.003318
+        "duration_seconds": 0.009444
       },
       {
         "step": 4,
@@ -65,7 +65,7 @@
         "target": "prefeitura_valores",
         "rows_in": 2230,
         "rows_out": 2230,
-        "duration_seconds": 0.000605
+        "duration_seconds": 0.000515
       },
       {
         "step": 5,
@@ -74,7 +74,7 @@
         "target": "prefeitura_agrupado",
         "rows_in": 2230,
         "rows_out": 2230,
-        "duration_seconds": 0.006144
+        "duration_seconds": 0.004387
       },
       {
         "step": 6,
@@ -83,7 +83,7 @@
         "target": "sap_chave",
         "rows_in": 885,
         "rows_out": 885,
-        "duration_seconds": 0.000863
+        "duration_seconds": 0.000649
       },
       {
         "step": 7,
@@ -92,7 +92,7 @@
         "target": "sap_normalizado",
         "rows_in": 885,
         "rows_out": 885,
-        "duration_seconds": 0.001467
+        "duration_seconds": 0.00102
       },
       {
         "step": 8,
@@ -101,7 +101,7 @@
         "target": "sap_valido",
         "rows_in": 885,
         "rows_out": 885,
-        "duration_seconds": 0.001734
+        "duration_seconds": 0.001001
       },
       {
         "step": 9,
@@ -110,7 +110,7 @@
         "target": "sap_valores",
         "rows_in": 885,
         "rows_out": 885,
-        "duration_seconds": 0.000481
+        "duration_seconds": 0.000253
       },
       {
         "step": 10,
@@ -119,7 +119,7 @@
         "target": "sap_agrupado",
         "rows_in": 885,
         "rows_out": 627,
-        "duration_seconds": 0.00347
+        "duration_seconds": 0.002249
       },
       {
         "step": 11,
@@ -128,7 +128,7 @@
         "target": "presenca",
         "rows_in": 2230,
         "rows_out": 2234,
-        "duration_seconds": 0.025442
+        "duration_seconds": 0.025787
       },
       {
         "step": 12,
@@ -137,7 +137,7 @@
         "target": "valores",
         "rows_in": 2230,
         "rows_out": 2234,
-        "duration_seconds": 0.020663
+        "duration_seconds": 0.010798
       },
       {
         "step": 13,
@@ -146,7 +146,7 @@
         "target": "ausentes",
         "rows_in": 2234,
         "rows_out": 1611,
-        "duration_seconds": 0.00189
+        "duration_seconds": 0.001695
       },
       {
         "step": 14,
@@ -155,7 +155,7 @@
         "target": "preenchidas",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.0033
+        "duration_seconds": 0.001788
       },
       {
         "step": 15,
@@ -164,7 +164,7 @@
         "target": "excecao_0",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.000854
+        "duration_seconds": 0.000442
       },
       {
         "step": 16,
@@ -173,7 +173,7 @@
         "target": "excecao_1",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.001936
+        "duration_seconds": 0.00115
       },
       {
         "step": 17,
@@ -182,7 +182,7 @@
         "target": "excecao_2",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.001062
+        "duration_seconds": 0.001205
       },
       {
         "step": 18,
@@ -191,7 +191,7 @@
         "target": "excecao_3",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.002015
+        "duration_seconds": 0.001449
       },
       {
         "step": 19,
@@ -200,7 +200,7 @@
         "target": "excecoes",
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 0.001595
+        "duration_seconds": 0.001047
       },
       {
         "step": 20,
@@ -209,7 +209,7 @@
         "target": null,
         "rows_in": 1611,
         "rows_out": 1611,
-        "duration_seconds": 3.1e-05
+        "duration_seconds": 2.2e-05
       },
       {
         "step": 21,
@@ -222,9 +222,9 @@
       }
     ],
     "timing": {
-      "read_seconds": 0.241249,
-      "export_seconds": 0.03712,
-      "total_seconds": 0.366462
+      "read_seconds": 0.153358,
+      "export_seconds": 0.026942,
+      "total_seconds": 0.252552
     }
   },
   "pandas": "3.0.6",

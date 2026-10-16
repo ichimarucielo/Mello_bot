@@ -32,7 +32,7 @@ class PipelineEngine:
                 decimal=options.get("decimal", "."), dtype=definition.dtypes or None,
                 thousands=options.get("thousands"),
             )
-        elif extension == "xlsx":
+        elif extension in {"xlsx", "xls"}:
             frame = pd.read_excel(path, sheet_name=options.get("sheet_name", 0), decimal=options.get("decimal", "."), thousands=options.get("thousands"), dtype=definition.dtypes or None)
         else:
             raise ValueError(f"Formato não suportado: {extension}")
@@ -55,6 +55,7 @@ class PipelineEngine:
             datasets[definition.id] = self.read_input(Path(files[definition.id]), definition)
         read_seconds = perf_counter() - started_run
         exports = []
+        export_options = {}
         metrics = []
         # Reference counts release intermediate frames after their last consumer.
         uses = {}
@@ -68,6 +69,7 @@ class PipelineEngine:
             try:
                 result = OPERATIONS[step.operation].execute(frame, step.parameters, datasets)
                 if step.operation == "export":
+                    export_options[step.parameters["file"]] = step.parameters
                     sheets = step.parameters.get("sheets")
                     exports.append((step.parameters["file"], {name: datasets[source] for name, source in sheets.items()} if sheets else result))
                 else:
@@ -99,10 +101,17 @@ class PipelineEngine:
                 if destination.suffix.lower() == ".csv":
                     frame.to_csv(destination, sep=";", encoding="utf-8-sig", index=False)
                 else:
-                    if isinstance(frame, dict):
-                        with pd.ExcelWriter(destination) as writer:
+                    if isinstance(frame, dict) or export_options[name].get("autosize"):
+                        if not isinstance(frame, dict):
+                            frame = {"Sheet1": frame}
+                        with pd.ExcelWriter(destination, engine="openpyxl") as writer:
                             for sheet, sheet_frame in frame.items():
                                 sheet_frame.to_excel(writer, sheet_name=sheet, index=False)
+                            if export_options[name].get("autosize"):
+                                for sheet in writer.book.worksheets:
+                                    for column in sheet.columns:
+                                        width = max(len(str(cell.value)) for cell in column) + 2
+                                        sheet.column_dimensions[column[0].column_letter].width = min(width, 50)
                     else:
                         frame.to_excel(destination, index=False)
             for name, _ in exports:

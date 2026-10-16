@@ -81,7 +81,10 @@ def test_rendered_reconciliation_template_executes_cnpj_rule():
     namespace = {'__name__': 'generated_reconciliation_test'}
     exec(compile(source, '<generated-reconciliation>', 'exec'), namespace)
 
-    result = namespace['reconcile'](
+    assert 'run_pattern_cli' in namespace
+    assert 'def reconcile(' not in source
+    from core.report_rules.reconciliation import reconcile
+    result = reconcile(
         pd.DataFrame({'CNPJ': ['00.000.000/0001-00']}),
         pd.DataFrame({'CNPJ': ['00000000000100']}),
         'CNPJ',

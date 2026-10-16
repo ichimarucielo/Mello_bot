@@ -69,7 +69,7 @@ class UploadMapper:
                 )
             )
 
-            if project is not None and project.project_origin == "existing":
+            if project is not None and (project.project_origin == "existing" or project.runtime == "declarative"):
                 actual_columns = {normalize_column(name) for name in Validator.get_columns(temp_path)}
                 candidates = [item for item in project.required_files
                               if Path(file_name).suffix.lower().lstrip(".") in item.accepted_extensions

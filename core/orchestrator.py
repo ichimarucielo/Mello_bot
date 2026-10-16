@@ -17,7 +17,6 @@ from core.project_scaffolder import ProjectScaffolder
 from core.health_service import HealthService
 from core.storage_provider import get_storage_provider
 from datetime import datetime
-from core.template_engine import TemplateEngine
 
 
 
@@ -222,12 +221,18 @@ class Orchestrator:
             project_id=project_id,
             project=project,
         )
-        if project.project_origin == "existing":
+        if project.project_origin == "existing" or project.runtime == "declarative":
             missing = set(project_files) - set(mapped_files)
             if missing:
                 raise ValueError(f"Arquivos obrigatórios não enviados: {', '.join(sorted(missing))}")
             project_files = {key: item["path"] for key, item in mapped_files.items()}
 
+        return cls.run_files(project_id, project_files, uploaded_files, list(mapped_files), execution_id)
+
+    @classmethod
+    def run_files(cls, project_id, project_files, uploaded_files=(), mapped_files=None, execution_id=None):
+        """One execution path for mapped uploads and previously stored inputs."""
+        project = cls.get_project(project_id)
         execution_id = execution_id or ExecutionLogger.create_execution_id()
 
         context = ExecutionContext(
@@ -266,6 +271,9 @@ class Orchestrator:
             for output in output_result["found"]
         ]
 
+        if output_result.get("missing") and execution_result.status == ExecutionStatus.SUCCESS:
+            execution_result.status = ExecutionStatus.FAILED
+            execution_result.error_message = "Saídas obrigatórias não geradas: " + ", ".join(output_result["missing"])
         ExecutionLogger.save(execution_result)
 
         if execution_result.status == ExecutionStatus.FAILED:
@@ -277,21 +285,6 @@ class Orchestrator:
 
         return RunProjectResult(
             status=execution_result.status.value,
-            mapped_files=list(mapped_files.keys()),
+            mapped_files=list(mapped_files or project_files),
             outputs=[output["name"] for output in output_result["found"]],
         )
-
-@classmethod
-def generate_project_script(cls, project: Manifest) -> str:
-    """Gera o script do projeto usando o template adequado"""
-    template_engine = TemplateEngine()
-    template_name = project.pattern or "generic"
-    
-    # Renderiza o template com os dados do projeto
-    script = template_engine.render(
-        f"{template_name}_main.py.j2",
-        project=project
-    )
-    
-    return script
-###PATH:core\execution_logger.py

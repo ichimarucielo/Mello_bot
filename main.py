@@ -1,16 +1,13 @@
+import argparse
 from pathlib import Path
 
 from core.identifier import Identifier
 
 
 def main():
-
-    result = Identifier.identify(
-        Path(
-            r"C:\dev\IA_QUARTETO\data\raw\prefeitura\469741F8A1JUL2026.csv"
-        )
-    )
-
+    parser = argparse.ArgumentParser(description="Identificar um arquivo no catálogo MELLO BOT")
+    parser.add_argument("file", type=Path, help="Arquivo CSV ou Excel a identificar")
+    result = Identifier.identify(parser.parse_args().file)
     print(result)
 
 

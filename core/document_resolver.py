@@ -8,6 +8,7 @@ from core.generic_document_detector import GenericDocumentDetector
 from core.models import ExecutionPlan
 from core.document_engine import FileEntity
 from core.pipeline_catalog import get_operation, mentions
+from core.request_parser import explicit_keys
 
 
 class DocumentResolver:
@@ -304,63 +305,8 @@ class DocumentResolver:
                 if key not in keys:
                     keys.append(key)
 
-        key_match = re.search(
-            r"(?:usando\s+|(?:por|pelo|pela)\s+(?:chave(?: principal)?(?: de)?\s+)?|"
-            r"chaves?(?: principal)?(?: de)?\s+)"
-            r"([\wà-ú][\wà-ú ,]+?)"
-            r"(?=\s+e\s+(?:gerar|criar|produzir|exportar|identificar|entregar|validar|remover)\b|[.;]|$)",
-            prompt.casefold(),
-        )
-        if key_match:
-            phrase = re.sub(
-                r"^chave(?:s)?(?: principal)?(?: de)?\s+",
-                "",
-                key_match.group(1).strip(" .,:;"),
-            )
-            operation_prefixes = (
-                "remover",
-                "remova",
-                "validar",
-                "valide",
-                "exportar",
-                "exporte",
-                "gerar",
-                "gere",
-                "criar",
-                "calcular",
-                "agrupar",
-                "filtrar",
-                "ordenar",
-                "deduplicar",
-            )
-
-            def is_operation_clause(value: str) -> bool:
-                normalized = value.casefold().strip()
-                return any(
-                    normalized.startswith(f"{prefix} ") or normalized == prefix
-                    for prefix in operation_prefixes
-                )
-
-            explicit_keys = [
-                key
-                for key in keys
-                if key.casefold() in phrase.casefold()
-                and not is_operation_clause(key)
-            ]
-            if explicit_keys:
-                return sorted(
-                    dict.fromkeys(explicit_keys),
-                    key=lambda key: phrase.casefold().find(key.casefold()),
-                )
-            explicit_keys = []
-            for item in re.split(r"\s*(?:,|\be\b)\s*", phrase):
-                candidate = item.strip(" .,:;")
-                if is_operation_clause(candidate):
-                    break
-                if candidate:
-                    explicit_keys.append(candidate)
-            return explicit_keys
-        return keys
+        requested = explicit_keys(prompt, keys)
+        return keys if requested is None else requested
 
     def infer_operations(self, prompt: str) -> list[dict[str, Any]]:
         operations: list[dict[str, Any]] = []

@@ -5,16 +5,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements-api.txt ./
+COPY requirements-api.txt requirements-core.txt ./
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY api ./api
 COPY core ./core
 COPY manifests ./manifests
-COPY inputs ./inputs
-COPY logs ./logs
+COPY examples ./examples
+COPY projects ./projects
 
-RUN mkdir -p storage
+RUN mkdir -p storage inputs outputs logs
 
 EXPOSE 8000
 

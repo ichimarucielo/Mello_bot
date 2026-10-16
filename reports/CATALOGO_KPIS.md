@@ -27,8 +27,8 @@ para pactuação, e não resultados obtidos. Granularidade: rotina, execução e
 
 - Denominador zero produz **não aplicável**, nunca 0% ou 100% automático.
 - Identificar execuções por `execution_id` e revisar colisões antes de consolidar.
-  O gerador legado usa timestamp com resolução de segundos; não assumir unicidade
-  perfeita em alta concorrência sem evolução desse identificador.
+  Novas execuções usam timestamp com UUID. Registros legados usam somente segundos
+  e ainda precisam de revisão de possíveis colisões antes de consolidar o histórico.
 - Comparar janelas fechadas e explicitar período, fuso e quantidade de observações.
 - Separar execuções de produção, homologação, demonstração e teste. O histórico
   local deste workspace não foi usado para estimar indicadores de produção.

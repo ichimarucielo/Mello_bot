@@ -46,5 +46,6 @@ def test_save_accepts_dictionary_payload(tmp_path):
 def test_create_execution_id_has_expected_format():
     execution_id = ExecutionLogger.create_execution_id()
 
-    assert len(execution_id) == 15
+    assert len(execution_id) == 48
     assert execution_id[8] == "_"
+    assert len({ExecutionLogger.create_execution_id() for _ in range(500)}) == 500

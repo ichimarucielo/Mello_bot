@@ -59,7 +59,7 @@ def validate_contract(manifest):
     if len(arguments) != len(set(arguments)) or any(not re.fullmatch(r"--[a-z][a-z0-9-]*", arg) or arg in {"--manifest", "--help"} for arg in arguments) or "manifest" in ids:
         raise ValueError("Entradas precisam de argumentos CLI únicos e não reservados.")
     for item in manifest.required_files:
-        if set(item.accepted_extensions) - {"csv", "xlsx"}:
+        if set(item.accepted_extensions) - {"csv", "xlsx", "xls"}:
             raise ValueError(f"Entrada {item.id}: formato não suportado pelo motor.")
         if not item.accepted_extensions:
             raise ValueError(f"Entrada {item.id}: declare accepted_extensions.")
@@ -101,6 +101,22 @@ def validate_contract(manifest):
         unknown = set(parameters) - set(definition.required) - set(definition.optional)
         if unknown:
             raise ValueError(f"{prefix}: parâmetros desconhecidos: {', '.join(sorted(unknown))}")
+        if step.operation in {"antifraud_rules", "validation_report"}:
+            rules = parameters["rules"]
+            allowed = {"frequency", "pattern", "value"} if step.operation == "antifraud_rules" else {"required", "format", "range"}
+            if not isinstance(rules, dict) or not isinstance(rules.get("rules"), list) or not rules["rules"]:
+                raise ValueError(f"{prefix}: declare uma lista não vazia de regras.")
+            for rule in rules["rules"]:
+                if not isinstance(rule, dict) or rule.get("type") not in allowed:
+                    raise ValueError(f"{prefix}: tipo de regra não suportado.")
+                if not isinstance(rule.get("columns"), list) or not rule["columns"] or any(not isinstance(column, str) for column in rule["columns"]):
+                    raise ValueError(f"{prefix}: cada regra requer columns.")
+                if rule["type"] == "value" and rule.get("operator", ">") not in {">", "<", "=="}:
+                    raise ValueError(f"{prefix}: operador de regra não suportado.")
+        if step.operation == "legacy_reconcile" and not parameters.get("common_columns") and not parameters.get("key"):
+            raise ValueError(f"{prefix}: declare a chave do contrato legado.")
+        if step.operation == "metadata_rows" and (not isinstance(parameters["rows"], list) or any(not isinstance(row, dict) for row in parameters["rows"])):
+            raise ValueError(f"{prefix}: rows requer lista de objetos.")
         for parameter in definition.dataset_parameters:
             value = parameters.get(parameter)
             if parameter == "right" and not isinstance(value, str):
@@ -180,7 +196,7 @@ def validate_contract(manifest):
             raise ValueError(f"{prefix}: keep deve ser first, last ou false.")
         if step.operation == "consolidate" and parameters.get("schema", "strict") not in {"strict", "union"}:
             raise ValueError(f"{prefix}: schema deve ser strict ou union.")
-        for flag in ("strip", "ascending"):
+        for flag in ("strip", "ascending", "autosize", "common_columns", "drop_status"):
             if flag in parameters and not isinstance(parameters[flag], bool):
                 raise ValueError(f"{prefix}: {flag} requer booleano.")
     if len(exports) != len(set(exports)) or set(exports) != set(manifest.outputs):

@@ -1,0 +1,234 @@
+{
+  "reference_commit": "63782fc",
+  "passed": true,
+  "case_count": 22,
+  "checks": [
+    {
+      "case": "reconcile_duplicate_and_null_keys",
+      "passed": true,
+      "rows": 6,
+      "columns": [
+        "CNPJ",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_sheet_0",
+      "passed": true,
+      "rows": 5,
+      "columns": [
+        "Indicador",
+        "Quantidade"
+      ]
+    },
+    {
+      "case": "reconciliation_sheet_1",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "CNPJ",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_sheet_2",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "CNPJ",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_sheet_3",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "CNPJ",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_sheet_4",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "CNPJ",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "antifraud_rules",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "cliente",
+        "valor",
+        "is_fraud",
+        "fraud_score",
+        "report"
+      ]
+    },
+    {
+      "case": "validation_rules",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "cliente",
+        "valor",
+        "is_valid",
+        "validation_stats"
+      ]
+    },
+    {
+      "case": "join_outer",
+      "passed": true,
+      "rows": 3,
+      "columns": [
+        "id",
+        "valor_x",
+        "valor_y"
+      ]
+    },
+    {
+      "case": "filter_condition",
+      "passed": true,
+      "rows": 1,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "aggregate_sum",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "cliente",
+        "valor"
+      ]
+    },
+    {
+      "case": "generic_output_Sheet1",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "consolidation_output_Sheet1",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "powerbi_output_Dados",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "reconciliation_output_Resumo",
+      "passed": true,
+      "rows": 5,
+      "columns": [
+        "Indicador",
+        "Quantidade"
+      ]
+    },
+    {
+      "case": "reconciliation_output_Conciliados",
+      "passed": true,
+      "rows": 1,
+      "columns": [
+        "id",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_output_Divergências",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "id",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_output_Apenas input 0",
+      "passed": true,
+      "rows": 1,
+      "columns": [
+        "id",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "reconciliation_output_Apenas input 1",
+      "passed": true,
+      "rows": 1,
+      "columns": [
+        "id",
+        "valor_left",
+        "valor_right",
+        "status"
+      ]
+    },
+    {
+      "case": "antifraude_fbl5nConciliação",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "comparacao_zsd008_periodos_Sheet1",
+      "passed": true,
+      "rows": 2,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    },
+    {
+      "case": "comparacao_zsd008_periodos_Sheet1",
+      "passed": true,
+      "rows": 4,
+      "columns": [
+        "id",
+        "valor"
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic regression cases; no business acceptance implied.",
+    "Legacy antifraud/validation CLI was broken; their business functions are the reference.",
+    "Aggregate equivalence covers non-null sums; V3 preserves null groups and missing amounts by design."
+  ]
+}

@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 import re
-import unicodedata
 from typing import Any
 
 from core.manifest_generator import ManifestGenerator
@@ -10,6 +9,7 @@ from core.pipeline_catalog import mentions
 from core.pipeline_validator import PipelineValidator
 from core.generic_document_detector import GenericDocumentDetector
 from core.document_resolver import DocumentResolver
+from core.request_parser import explicit_keys, normalize_text
 
 class AIService(ABC):
     """Contrato para provedores de analise de automacoes."""
@@ -19,8 +19,8 @@ class AIService(ABC):
         raise NotImplementedError
 
 
-class MockAIService(AIService):
-    """Analisador local deterministico para desenvolvimento e testes."""
+class RuleBasedAIService(AIService):
+    """Analisador local deterministico utilizado pelo MVP."""
 
     RESOLVER = DocumentResolver()
 
@@ -414,67 +414,9 @@ class MockAIService(AIService):
             }
         ]
 
-    @classmethod
-    def _explicit_key_columns(
-        cls,
-        prompt: str,
-        known_keys: list[str],
-    ) -> list[str]:
-        match = re.search(
-            r"(?:usando|por|pelo|pela|chaves?(?: principal)?(?: de)?)\s+(.+?)"
-            r"(?=\s+e\s+(?:gerar|criar|produzir|exportar|identificar|entregar|validar)\b|[.;]|$)",
-            prompt,
-        )
-        if not match:
-            return []
-
-        phrase = match.group(1).strip(" ,:;")
-        normalized_phrase = cls._normalize(phrase)
-        operation_prefixes = (
-            "remover",
-            "remova",
-            "validar",
-            "valide",
-            "exportar",
-            "exporte",
-            "gerar",
-            "gere",
-            "criar",
-            "calcular",
-            "agrupar",
-            "filtrar",
-            "ordenar",
-            "deduplicar",
-        )
-
-        def is_operation_clause(value: str) -> bool:
-            normalized = cls._normalize(value).strip()
-            return any(
-                normalized.startswith(f"{prefix} ") or normalized == prefix
-                for prefix in operation_prefixes
-            )
-
-        matched_keys = [
-            key
-            for key in known_keys
-            if key
-            and cls._normalize(key) in normalized_phrase
-            and not is_operation_clause(key)
-        ]
-        if matched_keys:
-            return sorted(
-                dict.fromkeys(matched_keys),
-                key=lambda key: normalized_phrase.find(cls._normalize(key)),
-            )
-
-        explicit_keys = []
-        for item in re.split(r"\s*(?:,|\be\b)\s*", phrase):
-            candidate = item.strip(" .,:;")
-            if is_operation_clause(candidate):
-                break
-            if candidate:
-                explicit_keys.append(candidate)
-        return explicit_keys
+    @staticmethod
+    def _explicit_key_columns(prompt, known_keys):
+        return explicit_keys(prompt, known_keys) or []
 
     @staticmethod
     def _output_details(outputs: list[str], intent: dict[str, Any]) -> list[dict[str, Any]]:
@@ -500,14 +442,7 @@ class MockAIService(AIService):
             for output in outputs
         ]
 
-    @staticmethod
-    def _normalize(value: str) -> str:
-        normalized = unicodedata.normalize("NFKD", value.lower())
-        return "".join(
-            character
-            for character in normalized
-            if not unicodedata.combining(character)
-        )
+    _normalize = staticmethod(normalize_text)
 
     @classmethod
     def _detect_sources(
@@ -1316,3 +1251,6 @@ class MockAIService(AIService):
             return "xlsx"
 
         return "csv"
+
+# Compatibility alias for integrations using the former public name.
+MockAIService = RuleBasedAIService

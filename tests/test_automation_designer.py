@@ -255,7 +255,8 @@ def test_designer_selects_pattern_templates(tmp_path: Path, monkeypatch):
     for index, (prompt, marker) in enumerate(prompts_and_markers.items()):
         result = designer.create_project(f"{prompt} {index}")
         generated = Path(result.entrypoint_path).read_text(encoding="utf-8")
-        assert marker in generated
+        assert "run_pattern_cli" in generated
+        assert marker not in generated
 
 
 def test_ai_endpoints_return_expected_contract(tmp_path: Path, monkeypatch):

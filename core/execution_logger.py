@@ -1,7 +1,7 @@
 from datetime import datetime
+from uuid import uuid4
 
 from core.models import ExecutionResult
-from core.settings import LOGS_DIR
 from core.execution_repository import (
     ExecutionRepository,
     JsonExecutionRepository,
@@ -57,6 +57,4 @@ class ExecutionLogger:
         cls
     ) -> str:
 
-        return datetime.now().strftime(
-            "%Y%m%d_%H%M%S"
-        )
+        return datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid4().hex

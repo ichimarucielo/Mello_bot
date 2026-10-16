@@ -7,9 +7,12 @@ description: 'Regra da referência IA Quarteto: ausência por NF; somar duplicid
 project_path: projects/piloto_sap_prefeitura_v3
 contract_version: 3
 runtime: declarative
+project_origin: managed
+python_executable: null
 timeout_seconds: 1800
 entrypoint:
   script: src/main.py
+  arguments: []
 required_files:
 - id: prefeitura
   display_name: prefeitura

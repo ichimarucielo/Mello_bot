@@ -29,7 +29,7 @@
     "sap_duplicate_key_groups": 163,
     "sap_redundant_rows": 258,
     "sap_redundant_rows_percent": 29.1525,
-    "execution_seconds": 0.366462
+    "execution_seconds": 0.252552
   },
   "capacity": {
     "balance": [

@@ -1,7 +1,5 @@
 # ComparaçãoFBL5N
 
-## Objetivo
-
 Recebi dois relatórios financeiros.
 
 O primeiro representa o razão contábil completo contendo faturamentos, compensações, baixas, aging, vencimentos e histórico dos documentos.
@@ -43,45 +41,30 @@ Quero receber primeiro o Execution Plan contendo:
 Não gere o projeto ainda.
 
 Aguarde aprovação após apresentar o plano.
+Migração técnica: preserva o cruzamento por todas as colunas comuns do script anterior; não implementa os demais objetivos descritos.
 
-## Inputs
+## Entradas
 
 - `fbl5n_aberta`: FBL5N Em Aberto (xlsx)
 - `fbl5n_compensada`: FBL5N Compensada (xlsx)
 
-## Outputs
+## Saídas
 
 - `fbl5nConciliação.xlsx`
 
-## Como executar
+## Execução
+
+Execute a partir desta pasta com o runtime MELLO BOT instalado:
 
 ```bash
 python src/main.py --help
 ```
 
-Preencha os argumentos definidos no manifesto e execute o comando a partir da raiz deste projeto.
+O contrato V3 em `manifest.yaml` declara as transformações. O entrypoint é um
+launcher do motor compartilhado; não implemente regras nele. A execução pela
+plataforma usa o manifesto publicado em `manifests/`. Mantenha as duas cópias
+sincronizadas ao editar manualmente.
 
-## Estrutura
-
-```text
-src/main.py
-data/input/
-data/output/
-manifest.yaml
-```
-
-## Criterios de aceite
-
-- os inputs devem ser validados conforme as colunas declaradas;
-- a regra de negocio deve ser implementada no entrypoint;
-- todos os outputs declarados devem ser gerados na pasta configurada;
-- a execucao deve retornar codigo zero em caso de sucesso;
-- o resultado deve ser revisado com dados reais antes de producao.
-
-## Proximos passos de implementacao
-
-- confirmar as colunas e chaves de negocio com os arquivos reais;
-- substituir os TODOs pela regra especifica do ETL;
-- revisar os nomes e a pasta dos outputs declarados no manifesto;
-- adicionar testes com casos validos, divergentes e arquivos vazios;
-- executar uma validacao end-to-end antes de publicar a automacao.
+Valide colunas, tipos, cardinalidade, fórmulas e resultados com arquivos reais
+antes de produção. Cada saída requer um export explícito. O histórico registra
+contagens e duração das etapas quando a execução ocorre pela plataforma.

@@ -20,6 +20,17 @@ class StagedUpload:
 class ExecutionService:
     STAGING_FOLDER = ".executions"
 
+    @staticmethod
+    def execute(project_id, uploaded_files, execution_id=None):
+        return Orchestrator.run_project(project_id=project_id, uploaded_files=uploaded_files, execution_id=execution_id)
+
+    @staticmethod
+    def execute_stored(project_id):
+        project = Orchestrator.get_project(project_id)
+        paths = Orchestrator.build_project_files(project_id, project)
+        result = Orchestrator.run_files(project_id, paths)
+        return {"status": result.status, "project_id": project_id, "files": paths, "outputs": result.outputs}
+
     @classmethod
     def create(cls, project_id: str) -> dict:
         project = Orchestrator.get_project(project_id)
@@ -95,7 +106,7 @@ class ExecutionService:
         ]
 
         try:
-            result = Orchestrator.run_project(
+            result = cls.execute(
                 project_id=execution["project_id"],
                 uploaded_files=uploaded_files,
                 execution_id=execution_id,

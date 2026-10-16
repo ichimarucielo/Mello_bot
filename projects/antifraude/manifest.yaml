@@ -71,86 +71,89 @@ description: 'Recebi dois relatórios financeiros.
   Não gere o projeto ainda.
 
 
-  Aguarde aprovação após apresentar o plano.'
+  Aguarde aprovação após apresentar o plano.
+
+  Migração técnica: preserva o cruzamento por todas as colunas comuns do script anterior;
+  não implementa os demais objetivos descritos.'
 project_path: projects/antifraude
+contract_version: 3
+runtime: declarative
+project_origin: managed
+python_executable: null
 timeout_seconds: 1800
 entrypoint:
   script: src/main.py
+  arguments: []
 required_files:
 - id: fbl5n_aberta
   display_name: FBL5N Em Aberto
   accepted_extensions:
   - xlsx
-  critical_columns:
-  - Nº documento
-  - Nome 1
-  - Valor Aging
-  required_columns:
-  - Conta do Razão
-  - Tipo de documento
-  - Conta
-  - Referência
-  - Nº ID fiscal 1
-  - Nome 1
-  - Data de lançamento
-  - Data do documento
-  - Nº documento
-  - Vencimento líquido
-  - Mont.moeda doc.
-  - Grupo Aging
-  - Percentual
-  - Valor Aging
-  - Atraso após vencimento líquido
+  critical_columns: []
+  required_columns: []
   cli_argument: --fbl5n-aberta
+  dtypes: {}
+  read_options: {}
 - id: fbl5n_compensada
   display_name: FBL5N Compensada
   accepted_extensions:
   - xlsx
-  critical_columns:
-  - Nº documento
-  - Nome 1
-  - Mont.moeda doc.
-  required_columns:
-  - Conta do Razão
-  - Tipo de documento
-  - Conta
-  - Referência
-  - Nº ID fiscal 1
-  - Nome 1
-  - Data de lançamento
-  - Data do documento
-  - Nº documento
-  - Vencimento líquido
-  - Mont.moeda doc.
-  - Moeda do documento
-  - Grupo Aging
-  - Percentual
-  - Valor Aging
+  critical_columns: []
+  required_columns: []
   cli_argument: --fbl5n-compensada
-steps:
-- operation: normalize
-  description: ''
-  parameters:
-    key: null
-- operation: reconcile
-  description: ''
-  parameters:
-    key: documento
+  dtypes: {}
+  read_options: {}
+steps: []
 pipeline:
   operations:
-  - operation: normalize
+  - operation: legacy_reconcile
+    source: fbl5n_aberta
+    target: stage_1
     description: ''
     parameters:
-      key: null
-  - operation: reconcile
-    description: ''
-    parameters:
+      right: fbl5n_compensada
       key: documento
+      common_columns: true
+    confidence: alta
+    pending_confirmation: []
+  - operation: reconciliation_view
+    source: stage_1
+    target: stage_2
+    description: ''
+    parameters:
+      view: conciliados
+      index: 0
+      only_index: 0
+      inputs:
+      - id: fbl5n_aberta
+        display_name: FBL5N Em Aberto
+        accepted_extensions:
+        - xlsx
+        critical_columns: []
+        required_columns: []
+        cli_argument: --fbl5n-aberta
+      - id: fbl5n_compensada
+        display_name: FBL5N Compensada
+        accepted_extensions:
+        - xlsx
+        critical_columns: []
+        required_columns: []
+        cli_argument: --fbl5n-compensada
+      drop_status: true
+    confidence: alta
+    pending_confirmation: []
+  - operation: export
+    source: stage_1
+    target: null
+    description: ''
+    parameters:
+      file: fbl5nConciliação.xlsx
+      sheets:
+        fbl5nConciliação: stage_2
+    confidence: alta
+    pending_confirmation: []
 outputs:
 - fbl5nConciliação.xlsx
 tags: []
 pattern: reconciliation
-output_mode: workbook
-workbook_sheets:
-- fbl5nConciliação.xlsx
-workbook_name: fbl5nConciliação.xlsx
+output_mode: separate

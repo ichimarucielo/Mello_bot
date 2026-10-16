@@ -203,7 +203,65 @@ def validate(frame, parameters, datasets):
 
 
 # Export is deferred by the engine until all transformations have succeeded.
-OPERATIONS["export"] = Operation(lambda frame, parameters, datasets: frame, ("file",), ("sheets",), ("sheets",))
+OPERATIONS["export"] = Operation(lambda frame, parameters, datasets: frame, ("file",), ("sheets", "autosize"), ("sheets",))
+
+
+@operation("metadata_rows", ("rows",))
+def metadata_rows(frame, parameters, datasets):
+    return pd.DataFrame(parameters["rows"])
+
+
+@operation("standardize_columns")
+def standardize_columns(frame, parameters, datasets):
+    result = frame.copy()
+    result.columns = [str(column).strip().lower().replace(" ", "_").replace("-", "_") for column in frame.columns]
+    return result
+
+
+@operation("legacy_reconcile", ("right",), ("key", "common_columns"), ("right",))
+def legacy_reconcile(frame, parameters, datasets):
+    """Preserve legacy matching semantics without changing existing accounting rules."""
+    right = datasets[parameters["right"]]
+    if parameters.get("common_columns"):
+        common = [name for name in frame.columns if name in right.columns]
+        if not common:
+            raise ValueError("Nenhuma coluna comum encontrada para a conciliacao.")
+        result = frame.merge(right, on=common, how="outer", indicator=True, suffixes=("_left", "_right"))
+        result["status"] = result.pop("_merge").astype("string").replace({"both": "match"})
+        return result
+    from core.report_rules.reconciliation import validate_inputs, reconcile
+    validate_inputs(frame, right, parameters.get("key"))
+    return reconcile(frame, right, parameters.get("key"))
+
+
+@operation("reconciliation_view", ("view",), ("index", "only_index", "inputs", "drop_status"))
+def reconciliation_view(frame, parameters, datasets):
+    from core.report_rules.reconciliation import workbook_sheet_data
+    _, result, _ = workbook_sheet_data(frame, parameters["view"], parameters.get("index", 0),
+                                     parameters.get("only_index", 0), parameters.get("inputs", []))
+    return result.drop(columns="status") if parameters.get("drop_status") else result
+
+
+@operation("antifraud_rules", ("rules",))
+def antifraud_rules(frame, parameters, datasets):
+    from core.report_rules.antifraud import validate_inputs, apply_rules, generate_report
+    validate_inputs(frame, parameters["rules"])
+    result = apply_rules(frame, parameters["rules"])
+    result["report"] = str(generate_report(result))
+    return result
+
+
+@operation("validation_report", ("rules",))
+def validation_report(frame, parameters, datasets):
+    from core.report_rules.validation import validate_inputs, apply_validation_rules, generate_report
+    validate_inputs(frame, parameters["rules"])
+    return generate_report(frame, apply_validation_rules(frame, parameters["rules"]))
+
+
+@operation("format_dates", ("columns",))
+def format_dates(frame, parameters, datasets):
+    from core.report_rules.powerbi import format_dates as apply_dates
+    return apply_dates(frame, parameters["columns"])
 
 
 @operation("select_columns", ("columns",))

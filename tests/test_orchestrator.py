@@ -46,7 +46,7 @@ def test_run_project_maps_executes_validates_and_logs():
     mapped_files = {"prefeitura": {}}
     output_result = {
         "found": [{"name": "Report_Faturamento.xlsx"}],
-        "missing": ["Check_Faturamento.xlsx"],
+        "missing": [],
     }
 
     with patch(

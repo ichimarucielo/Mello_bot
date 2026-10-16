@@ -21,7 +21,4 @@ class AutomationRequestService:
 
     @staticmethod
     def list() -> list[dict]:
-        from core.settings import DATABASE_PATH
-
-        print("DATABASE_PATH =", DATABASE_PATH)
         return SQLiteExecutionRepository(DATABASE_PATH).list_automation_requests()

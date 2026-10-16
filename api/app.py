@@ -18,12 +18,12 @@ from api.schemas import (
     SharePointResponse,
     ExternalProjectRequest,
 )
-from core.executor import Executor
 from core.orchestrator import Orchestrator
 from fastapi import File, HTTPException
 from fastapi import UploadFile
 from typing import Annotated
 from fastapi.responses import FileResponse
+from fastapi.concurrency import run_in_threadpool
 from core.history_service import HistoryService
 from core.health_service import HealthService
 from core.exceptions import ProjectNotFoundError
@@ -439,58 +439,12 @@ def execute_project(
 ):
 
     try:
-        project = Orchestrator.get_project(
-            project_id
-        )
-    except ProjectNotFoundError:
-
-        raise HTTPException(
-            status_code=404,
-            detail=f"Projeto '{project_id}' não encontrado.",
-        )
-
-    try:
-
-        project_files = Orchestrator.build_project_files(
-            project_id=project_id,
-            project=project,
-        )
-
-        execution_result = Executor.run(
-            project_id=project_id,
-            files=project_files,
-        )
-
-        if execution_result.status.value != "success":
-            raise HTTPException(
-                status_code=500,
-                detail=execution_result.error_message or "A execução falhou.",
-            )
-
-        output_result = Orchestrator.validate_outputs(project)
-        if not output_result["valid"]:
-            raise HTTPException(
-                status_code=500,
-                detail=(
-                    "A execução terminou sem gerar todos os outputs declarados: "
-                    + ", ".join(output_result["missing"])
-                ),
-            )
-
-        return {
-            "status": "success",
-            "project_id": project_id,
-            "files": project_files,
-            "outputs": [item["name"] for item in output_result["found"]],
-        }
-
+        return ExecutionService.execute_stored(project_id)
+    except ProjectNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
     except Exception as error:
+        raise HTTPException(status_code=500, detail=str(error)) from error
 
-        raise HTTPException(
-            status_code=500,
-            detail=str(error),
-        )
-    
 @app.post(
     "/projects/{project_id}/run",
     response_model=RunResponse,
@@ -503,9 +457,10 @@ async def run_project(
     ] = ...,
 ):
     try:
-        return Orchestrator.run_project(
+        staged = [StagedUpload(name=file.filename or "arquivo", content=await file.read()) for file in files]
+        return await run_in_threadpool(ExecutionService.execute,
             project_id=project_id,
-            uploaded_files=files,
+            uploaded_files=staged,
         )
 
     except ProjectNotFoundError:

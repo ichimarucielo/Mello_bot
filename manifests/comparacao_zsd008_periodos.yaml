@@ -16,72 +16,87 @@ description: 'Recebo diariamente dois documentos:
 
   2 - Conciliadas, geral
 
-  a referencia é a prefeitura.'
+  a referencia é a prefeitura.
+
+  Migração técnica: preserva o cruzamento por todas as colunas comuns do script anterior;
+  não implementa os demais objetivos descritos.'
 project_path: projects/comparacao_zsd008_periodos
+contract_version: 3
+runtime: declarative
+project_origin: managed
+python_executable: null
 timeout_seconds: 1800
 entrypoint:
   script: src/main.py
+  arguments: []
 required_files:
 - id: zsd008
   display_name: ZSD008
   accepted_extensions:
   - xlsx
-  critical_columns:
-  - Nº Nota Fiscal
-  - Valor Bruto
-  required_columns:
-  - Razão Social
-  - CNPJ
+  critical_columns: []
+  required_columns: []
   cli_argument: --zsd008
+  dtypes: {}
+  read_options: {}
 - id: prefeitura_nfse
   display_name: Prefeitura NFS-e
   accepted_extensions:
   - csv
-  critical_columns:
-  - Numero NF
-  - Numero RPS
-  - CNPJ
-  - Valor Serviço
-  required_columns:
-  - Data NF
-  - Data RPS
-  - Numero NF
-  - Numero RPS
-  - CNPJ
-  - Tomador
-  - Código Servico
-  - Valor Serviço
-  - Total NF
+  critical_columns: []
+  required_columns: []
   cli_argument: --prefeitura-nfse
-steps:
-- operation: normalize
-  description: ''
-  parameters:
-    key: null
-  confidence: baixa
-  pending_confirmation: []
-- operation: reconcile
-  description: ''
-  parameters:
-    key:
-    - Nº Nota Fiscal
-    - Numero NF
-  confidence: alta
-  pending_confirmation: []
+  dtypes: {}
+  read_options:
+    sep: ;
+    encoding: latin1
+steps: []
 pipeline:
   operations:
-  - operation: normalize
+  - operation: legacy_reconcile
+    source: zsd008
+    target: stage_1
     description: ''
     parameters:
-      key: null
-    confidence: baixa
-    pending_confirmation: []
-  - operation: reconcile
-    description: ''
-    parameters:
+      right: prefeitura_nfse
       key:
       - Nº Nota Fiscal
       - Numero NF
+      common_columns: true
+    confidence: alta
+    pending_confirmation: []
+  - operation: reconciliation_view
+    source: stage_1
+    target: stage_2
+    description: ''
+    parameters:
+      view: conciliados
+      drop_status: true
+    confidence: alta
+    pending_confirmation: []
+  - operation: export
+    source: stage_2
+    target: null
+    description: ''
+    parameters:
+      file: conciliacao.xlsx
+    confidence: alta
+    pending_confirmation: []
+  - operation: reconciliation_view
+    source: stage_1
+    target: stage_4
+    description: ''
+    parameters:
+      view: divergencias
+      drop_status: true
+    confidence: alta
+    pending_confirmation: []
+  - operation: export
+    source: stage_4
+    target: null
+    description: ''
+    parameters:
+      file: divergencias.xlsx
     confidence: alta
     pending_confirmation: []
 outputs:

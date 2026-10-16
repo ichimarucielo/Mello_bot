@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from core.ai_service import AIService, MockAIService
+from core.ai_service import AIService, RuleBasedAIService
 from core.logger import log_automation_event
 from core.manifest_generator import ManifestGenerator
 from core.models import (
@@ -17,7 +17,7 @@ class AutomationDesigner:
     """Coordena analise, manifesto e criacao de um scaffold de automacao."""
 
     def __init__(self, ai_service: AIService | None = None):
-        self.ai_service = ai_service or MockAIService()
+        self.ai_service = ai_service or RuleBasedAIService()
 
     def analyze(self, prompt: str, runtime: str = "external") -> AutomationAnalysis:
         log_automation_event("automation_requested", prompt=prompt)

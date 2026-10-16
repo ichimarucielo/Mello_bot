@@ -1,0 +1,52 @@
+{
+  "frontend/app.py": {
+    "before_lines": 1852,
+    "after_lines": 106
+  },
+  "core/ai_service.py": {
+    "before_lines": 1318,
+    "after_lines": 1256
+  },
+  "core/document_resolver.py": {
+    "before_lines": 439,
+    "after_lines": 385
+  },
+  "core/template_engine.py": {
+    "before_lines": 266,
+    "after_lines": 83
+  },
+  "api/app.py": {
+    "before_lines": 532,
+    "after_lines": 487
+  },
+  "templates": {
+    "before_count": 9,
+    "before_lines": 1169,
+    "after_count": 0
+  },
+  "dependencies": {
+    "before_requirements_entries": 76,
+    "default_direct_dependencies": 10
+  },
+  "catalog": {
+    "migrated_managed_projects": 2,
+    "archived_unimplemented_drafts": 7
+  },
+  "production_code": {
+    "before_lines": 10822,
+    "after_lines": 9674,
+    "removed_net_lines": 1148,
+    "scope": [
+      "core",
+      "frontend",
+      "api",
+      "templates",
+      "projects"
+    ],
+    "note": "Includes blank lines and comments; splitting screens alone is not a net reduction."
+  },
+  "documentation": {
+    "readme_before_lines": 856,
+    "readme_after_lines": 172
+  }
+}

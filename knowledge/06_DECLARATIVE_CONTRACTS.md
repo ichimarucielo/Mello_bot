@@ -17,7 +17,9 @@ pipeline:
 ```
 
 Manifestos existentes continuam com `runtime: external` por padrão. Eles mantêm
-os scripts e templates atuais. V3 usa somente `pipeline.operations`; não duplica
+seus scripts próprios. Padrões gerados antigos passam pelo adaptador
+`core/pattern_runtime.py`, que compila operações V3; os nove templates foram
+retirados após regressões de equivalência. V3 usa somente `pipeline.operations`; não duplica
 o pipeline em `steps`. Versão do contrato identifica o formato, não o número de
 revisões de um projeto.
 

@@ -1,0 +1,2 @@
+# Apenas para o teste opcional de conectividade legado.
+office365-rest-python-client==3.2.0
