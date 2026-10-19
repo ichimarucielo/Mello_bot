@@ -1,0 +1,72 @@
+id: conciliacao_contas_pagar_receber
+name: Conciliacao de Documentos
+category: financeiro
+description: Recebo 2 relatorios sap contas a receber x contas a pagar, precisava
+  diferenciar valor para que eu tenha uma noção de fautramento.
+project_path: projects/conciliacao_contas_pagar_receber
+timeout_seconds: 1800
+entrypoint:
+  script: src/main.py
+required_files:
+- id: contas_receber
+  display_name: Contas a Receber
+  accepted_extensions:
+  - xlsx
+  critical_columns: []
+  required_columns: []
+  cli_argument: --contas-receber
+- id: contas_pagar
+  display_name: Contas a Pagar
+  accepted_extensions:
+  - xlsx
+  critical_columns: []
+  required_columns: []
+  cli_argument: --contas-pagar
+steps:
+- operation: normalize
+  description: ''
+  parameters:
+    key: null
+  confidence: baixa
+  pending_confirmation: []
+- operation: reconcile
+  description: ''
+  parameters:
+    key: documento
+  confidence: alta
+  pending_confirmation: []
+- operation: validate
+  description: ''
+  parameters:
+    key: null
+  confidence: baixa
+  pending_confirmation: []
+pipeline:
+  operations:
+  - operation: normalize
+    description: ''
+    parameters:
+      key: null
+    confidence: baixa
+    pending_confirmation: []
+  - operation: reconcile
+    description: ''
+    parameters:
+      key: documento
+    confidence: alta
+    pending_confirmation: []
+  - operation: validate
+    description: ''
+    parameters:
+      key: null
+    confidence: baixa
+    pending_confirmation: []
+outputs:
+- resultado.xlsx
+tags: []
+pattern: reconciliation
+output_mode: workbook
+workbook_name: resultado.xlsx
+workbook_sheets:
+- conciliacao.xlsx
+- divergencias.xlsx
