@@ -18,33 +18,37 @@ from frontend.screens.history import render_execution_status
 def render_home_page(history: list[dict], projects: dict) -> None:
     st.markdown(
         """
-        <div class="hero">
-            <div class="eyebrow">Automation intelligence platform</div>
-            <h1>Transforme processos em automações.</h1>
-            <p>Descreva um problema em linguagem natural. O MELLO AI estrutura a solução, cria o projeto e deixa sua equipe pronta para publicar.</p>
+        <div class="va-hero">
+          <div class="va-hero-content">
+            <div class="va-eyebrow">Inteligência aplicada à operação</div>
+            <h1>Valide processos.<br>Eleve possibilidades.</h1>
+            <p>Transforme tarefas repetitivas em automações inteligentes, com clareza em cada etapa e confiança em cada resultado.</p>
+          </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+    st.markdown('<div class="section-kicker">Seu próximo avanço começa aqui</div>', unsafe_allow_html=True)
     with st.container(border=True):
-        st.markdown("**Comece com uma ideia**")
+        st.markdown("#### :material/auto_awesome: Dê forma à sua próxima automação")
+        st.caption("Conte como o processo funciona hoje. A ValidaAI organiza a ideia para você revisar.")
         home_prompt = st.text_area(
             "Descreva o processo",
-            placeholder="Recebo diariamente um relatório FS10N exportado do SAP e um relatório de Billing. Preciso identificar divergências.",
-            height=120,
+            placeholder="Ex.: recebo relatórios do SAP e de Billing e preciso conciliar documentos, encontrar divergências e preparar um resumo...",
+            height=108,
             key="home_prompt",
             label_visibility="collapsed",
         )
         action_col, example_col = st.columns([1, 1])
         with action_col:
-            if st.button("🚀 Criar automação", type="primary", width="stretch"):
+            if st.button(":material/auto_awesome:  Criar automação", type="primary", width="stretch"):
                 if home_prompt.strip():
                     st.session_state["mello_ai_prompt"] = home_prompt
                     st.session_state["pending_navigation"] = "MELLO AI"
                     st.rerun()
                 st.warning("Descreva o processo para começar.")
         with example_col:
-            if st.button("📋 Ver exemplos", width="stretch"):
+            if st.button(":material/description:  Explorar um exemplo", width="stretch"):
                 st.session_state["pending_navigation"] = "MELLO AI"
                 st.session_state["mello_ai_prompt"] = (
                     "Recebo diariamente um relatório FS10N exportado do SAP e um relatório de Billing. "
@@ -53,7 +57,7 @@ def render_home_page(history: list[dict], projects: dict) -> None:
                 st.rerun()
 
     st.space("large")
-    st.markdown('<div class="section-kicker">Visão executiva</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-kicker">Painel de inteligência · visão executiva</div>', unsafe_allow_html=True)
     successful = sum(item.get("status") == "success" for item in history)
     success_rate = f"{round(successful / len(history) * 100)}%" if history else "—"
     metric_columns = st.columns(4)
@@ -71,10 +75,10 @@ def render_home_page(history: list[dict], projects: dict) -> None:
     st.space("large")
     st.markdown('<div class="section-kicker">Como funciona</div>', unsafe_allow_html=True)
     steps = [
-        ("01", "Descreva o processo", "Conte o que acontece hoje, com suas palavras."),
-        ("02", "MELLO AI analisa", "Entradas, saídas, viabilidade e complexidade."),
-        ("03", "Projeto gerado", "Manifesto, README e ETL base prontos para evoluir."),
-        ("04", "Monitore a automação", "Execuções, outputs e histórico em um só lugar."),
+        ("01", "Descreva", "Conte o que acontece hoje, com suas palavras."),
+        ("02", "Inteligência", "A IA organiza entradas, regras e resultados esperados."),
+        ("03", "Valide", "Revise cada etapa antes de aprovar a automação."),
+        ("04", "Acompanhe", "Execuções, entregas e histórico em um só lugar."),
     ]
     step_columns = st.columns(4)
     for column, (number, title, copy) in zip(step_columns, steps):

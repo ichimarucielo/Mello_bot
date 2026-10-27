@@ -3,6 +3,7 @@ from datetime import datetime
 
 import streamlit as st
 
+from frontend.common import render_page_header
 
 
 # =============================================================================
@@ -25,8 +26,11 @@ def format_request_date(created_at: str | None) -> str:
 
 
 def render_requests_page(requests: list[dict]) -> None:
-    st.header("Solicitações")
-    st.caption("Solicitações recebidas pelo SharePoint e registradas no MELLO BOT.")
+    render_page_header(
+        "Central de entrada",
+        "Solicitações",
+        "Pedidos recebidos e organizados para virar automações de alto impacto.",
+    )
 
     if not requests:
         st.info("Nenhuma solicitação encontrada.")

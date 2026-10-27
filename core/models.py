@@ -136,6 +136,8 @@ class RunProjectResult(BaseModel):
 
     outputs: list[str]
 
+    execution_id: str | None = None
+
 
 class AutomationRequest(BaseModel):
     prompt: str = Field(min_length=1)

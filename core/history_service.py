@@ -27,7 +27,7 @@ class HistoryService:
     @classmethod
     def get_history(
         cls,
-        limit: int = 10
+        limit: int | None = 10,
     ) -> list:
 
         return cls._get_repository().list(limit)

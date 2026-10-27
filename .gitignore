@@ -16,7 +16,7 @@ tmp/
 .mello.execution.lock
 
 # Streamlit
-.streamlit/
+.streamlit/secrets.toml
 
 # Logs
 logs/

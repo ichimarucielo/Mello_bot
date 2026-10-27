@@ -3,6 +3,7 @@ from datetime import datetime
 
 import streamlit as st
 
+from frontend.common import render_page_header
 
 
 # =============================================================================
@@ -16,7 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 def render_outputs_page(projects: dict) -> None:
-    st.header("Outputs")
+    render_page_header(
+        "Entregas",
+        "Arquivos gerados",
+        "Resultados prontos para conferir e compartilhar com sua equipe.",
+    )
 
     output_rows = []
     for project in projects.values():

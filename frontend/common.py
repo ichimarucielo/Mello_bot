@@ -1,6 +1,7 @@
 import logging
 import json
 import os
+from html import escape
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -115,9 +116,22 @@ def render_metric_card(label: str, value: str, note: str) -> None:
     st.markdown(
         f"""
         <div class="metric-card">
-            <div class="metric-label">{label}</div>
-            <div class="metric-value">{value}</div>
-            <div class="metric-note">{note}</div>
+            <div class="metric-label">{escape(label)}</div>
+            <div class="metric-value">{escape(value)}</div>
+            <div class="metric-note">{escape(note)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_page_header(eyebrow: str, title: str, description: str) -> None:
+    st.markdown(
+        f"""
+        <div class="va-page-hero">
+            <div class="va-eyebrow">{escape(eyebrow)}</div>
+            <h1>{escape(title)}</h1>
+            <p>{escape(description)}</p>
         </div>
         """,
         unsafe_allow_html=True,

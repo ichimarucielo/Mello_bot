@@ -29,6 +29,10 @@ def test_sqlite_repository_persists_and_orders_executions(tmp_path):
         "newer",
         "older",
     ]
+    assert [item["execution_id"] for item in repository.list(limit=None)] == [
+        "newer",
+        "older",
+    ]
     assert repository.list()[0]["outputs"] == ["result.xlsx"]
     assert repository.list()[1]["uploaded_files"] == ["older.csv"]
 
@@ -49,6 +53,7 @@ def test_sqlite_repository_migrates_json_logs(tmp_path):
     )
 
     assert repository.list() == [payload]
+    assert repository.list(limit=None) == [payload]
 
 
 def test_sqlite_repository_persists_automation_requests(tmp_path):

@@ -287,4 +287,5 @@ class Orchestrator:
             status=execution_result.status.value,
             mapped_files=list(mapped_files or project_files),
             outputs=[output["name"] for output in output_result["found"]],
+            execution_id=execution_id,
         )

@@ -1,9 +1,81 @@
-# MELLO BOT
+# ValidaAI
 
-Plataforma local para criar, cadastrar e operar automações por contrato.
+Plataforma local para criar, cadastrar e operar automações por contrato, apresentada
+com a identidade **ValidaAI**. A interface Streamlit usa uma linguagem visual
+inspirada na Cielo, com azul profundo, acentos ciano e foco em clareza operacional.
+
 O MVP combina contratos YAML V3 e projetos Python existentes, com upload,
-validação, execução e histórico comuns. A criação assistida utiliza regras locais;
-uma LLM não é necessária para executar ou entregar o MVP.
+validação, execução e histórico comuns. O ValidaAI Studio organiza a criação
+assistida e a revisão das automações. A criação utiliza regras locais; uma LLM
+não é necessária para executar ou entregar o MVP.
+
+## Interface ValidaAI
+
+A aplicação reúne visão geral, ValidaAI Studio, projetos, execução assistida,
+histórico, Execution Replay, Health Center, solicitações, arquivos gerados,
+administração e diagnóstico. A tela inicial apresenta indicadores operacionais
+e um atalho para descrever uma nova automação. Durante a execução, os arquivos
+resultantes aparecem como cartões individuais com formato, tamanho e ação de
+download.
+
+Na tela de execução, o **Data profiling** é calculado automaticamente quando
+arquivos tabulares são enviados. Para CSV e Excel, apresenta linhas, colunas,
+células nulas, duplicatas integrais e estatísticas por coluna; no Excel, cobre
+a primeira aba. O perfil é local, não altera nem bloqueia os dados e é atualizado
+quando o arquivo muda.
+
+O **Quality Center** apresenta um score de conformidade transparente: esquema
+validado (40 pontos), datasets não vazios (20), outputs esperados (30) e
+integridade da evidência (10). Checks não avaliáveis são excluídos do denominador.
+Nulos e duplicatas aparecem como indicadores, mas não reduzem o score sem regras
+de qualidade declaradas no contrato; datas inválidas e outliers não são inferidos.
+
+Cada processamento pela tela de execução emite automaticamente um **ValidaAI
+Certified Execution**, inclusive execuções reprovadas. O **Execution Replay**
+apresenta o certificado, a timeline registrada, os inputs e outputs com hashes,
+Quality Center, fingerprint SHA-256, status e dados operacionais disponíveis. A
+timeline usa horários observados de upload, profiling, validação, execução,
+outputs e emissão do certificado; etapas sem horário próprio não são inferidas.
+O status **Aprovado** exige execução bem-sucedida,
+score 100 e todos os checks avaliados como aprovados; itens não avaliados levam
+à revisão, mesmo quando o score normalizado é 100. Uma execução ou check reprovado
+gera certificado com status **Reprovado**. O certificado reúne os metadados dos arquivos
+(nome, tamanho e hash) e o perfil agregado, mas não copia o conteúdo dos arquivos.
+O fingerprint resume o conjunto canônico de metadados, perfis, checks e hashes;
+seu valor é verificado ao ler o pacote para detectar alterações. O certificado
+pode ser baixado em JSON e aberto a partir do histórico. Métricas por etapa são
+exibidas quando o runtime as registra. Mensagens de erro persistidas aparecem no
+Replay; stdout/stderr não são armazenados pelo runtime atual e são identificados
+como indisponíveis, nunca simulados. A leitura permanece compatível com
+certificados anteriores ao schema 4; execuções anteriores ao Evidence Center não
+possuem esses registros.
+
+O **Health Center** agrega, por projeto, confiabilidade, durações, scores e status
+dos certificados, contagem de arquivos e a última execução registrada. A fonte é
+o histórico completo existente e, quando disponíveis, as evidências locais; não
+há armazenamento novo. A taxa de sucesso é sucessos divididos por todas as
+execuções persistidas do projeto. Durações sem valor numérico válido são
+desconsideradas. Scores e contagens de aprovação, reprovação e revisão usam
+somente evidências válidas disponíveis; execuções antigas sem evidência não
+recebem score inferido. Para volume, cada arquivo é contado uma vez usando a
+evidência quando existente ou, em execuções legadas, as listas do histórico.
+Esses totais não estimam linhas nem registros de negócio. Projetos sem execuções
+aparecem com métricas históricas indisponíveis e podem ser abertos no Replay
+diretamente pela última execução quando ela existir. Para execuções antigas sem
+evidência, o Replay exibe somente os campos registrados no histórico e deixa
+explícita a indisponibilidade de hashes, score e timeline.
+
+A identidade visual está configurada em `frontend/theme.py` e
+`.streamlit/config.toml`. Para abrir a interface, inicie também a API local e
+execute `python -m streamlit run frontend/app.py`, conforme as instruções abaixo.
+
+No ValidaAI Studio, a busca local ajuda a encontrar automações relacionadas a
+uma necessidade. Ela classifica termos presentes nos nomes, descrições, entradas,
+colunas, operações e saídas dos manifestos, com equivalências simples para
+termos comuns de conciliação, Excel, faturamento e validação. Não instala modelos,
+não envia dados para serviços externos e não é busca semântica vetorial nem uma
+resposta gerada por LLM. Os resultados podem abrir diretamente o projeto escolhido
+na tela de execução.
 
 ## Resultado da consolidação
 
@@ -52,7 +124,8 @@ python -m streamlit run frontend/app.py
 
 No Windows, os atalhos existentes continuam disponíveis:
 `scripts/setup_windows.bat`, `scripts/start_mello_bot_api.bat` e
-`scripts/start_mello_bot.bat`. `MELLO_BOT_API_URL` configura o endereço da API.
+`scripts/start_mello_bot.bat`. Os nomes desses scripts e a variável
+`MELLO_BOT_API_URL` são mantidos por compatibilidade; ela configura o endereço da API.
 A documentação HTTP fica em `/docs`.
 
 | Perfil | Arquivo | Uso |
@@ -80,7 +153,7 @@ python -m core.run_automation --project ia_quarteto --input-dir "C:\dev\mello_ex
 python -m core.run_automation --project ia_quarteto --input-dir "C:\dev\mello_execucao_5"
 ```
 
-Execute a partir da raiz do MELLO. No Power Automate Desktop, substitua o número
+Execute a partir da raiz do projeto. No Power Automate Desktop, substitua o número
 por `%ExecucaoID%`. A primeira chamada apenas confere as entradas. A segunda usa
 o orquestrador, registra o resultado e retorna JSON com os arquivos e a pasta de saída.
 O modo de execução retorna código 1 se houver falha; o fluxo deve conferir esse código.
@@ -112,14 +185,14 @@ core/pattern_runtime.py         adaptação de padrões legados para operações
 core/execution_repository.py    SQLite e leitura de histórico legado
 ```
 
-A interface, a execução com uploads, os arquivos já armazenados e o processamento
+A interface ValidaAI, a execução com uploads, os arquivos já armazenados e o processamento
 em background utilizam o mesmo serviço. As rotas de upload executam o trabalho
 síncrono no pool de threads. O serviço registra falha quando faltam outputs
 obrigatórios; completude técnica continua diferente de aceite de negócio.
 
 O interpretador local é `RuleBasedAIService`. `MockAIService` permanece como alias
 para compatibilidade. Biblioteca, importação YAML e revisão de fontes, etapas,
-fórmulas e destinos ficam no MELLO AI. Rascunhos exigem revisão e aprovação.
+fórmulas e destinos ficam no ValidaAI Studio. Rascunhos exigem revisão e aprovação.
 
 ## Contratos e projetos existentes
 

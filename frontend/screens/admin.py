@@ -11,13 +11,17 @@ import streamlit as st
 
 from core.orchestrator import Orchestrator
 
+from frontend.common import render_page_header
 
 logger = logging.getLogger(__name__)
 
 
 def render_admin_page() -> None:
-    st.header("Administração")
-    st.caption("Manifestos existentes e estrutura dos projetos.")
+    render_page_header(
+        "Configuração",
+        "Administração",
+        "Gerencie contratos, projetos existentes e versões com segurança.",
+    )
     from frontend.external_projects import render_external_projects
     render_external_projects()
 
@@ -52,7 +56,7 @@ def render_admin_page() -> None:
                 if st.button(
                     "Validar YAML",
                     key=f"manifest_validate_{manifest_path.stem}",
-                    use_container_width=True,
+                    width="stretch",
                 ):
                     st.success("Manifesto válido")
                 edited_yaml = st.text_area(
@@ -64,7 +68,7 @@ def render_admin_page() -> None:
                 if st.button(
                     "Salvar edição como nova versão",
                     key=f"manifest_edit_{manifest_path.stem}",
-                    use_container_width=True,
+                    width="stretch",
                 ):
                     try:
                         edited_manifest = Orchestrator.validate_manifest_yaml(
@@ -84,7 +88,7 @@ def render_admin_page() -> None:
                     "Remover do catálogo" if manifest.project_origin == "existing" else "Apagar projeto",
                     key=f"manifest_delete_{manifest_path.stem}",
                     disabled=not confirm_delete,
-                    use_container_width=True,
+                    width="stretch",
                 ):
                     try:
                         deleted_path = Orchestrator.delete_project(manifest.id)

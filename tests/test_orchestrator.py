@@ -69,6 +69,7 @@ def test_run_project_maps_executes_validates_and_logs():
     assert result.status == "success"
     assert result.mapped_files == ["prefeitura"]
     assert result.outputs == ["Report_Faturamento.xlsx"]
+    assert result.execution_id
     map_files.assert_called_once()
     run_executor.assert_called_once()
     validate_outputs.assert_called_once()

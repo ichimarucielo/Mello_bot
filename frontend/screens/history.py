@@ -1,8 +1,12 @@
+import json
 import logging
 from datetime import datetime
 
 import streamlit as st
 
+from core.evidence_service import read_evidence
+from frontend.common import render_page_header
+from frontend.quality_ui import render_quality_report
 
 
 # =============================================================================
@@ -78,7 +82,11 @@ def format_execution_date(execution: dict) -> str:
 
 
 def render_history_page(history: list[dict]) -> None:
-    st.header("Histórico de execuções")
+    render_page_header(
+        "Rastreabilidade",
+        "Histórico de execuções",
+        "Uma visão clara de cada execução, resultado e arquivo entregue.",
+    )
 
     if not history:
         st.info("Nenhuma execução encontrada.")
@@ -97,7 +105,7 @@ def render_history_page(history: list[dict]) -> None:
             }
         )
 
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
 
     selected_index = st.selectbox(
         "Ver detalhes da execução",
@@ -135,3 +143,61 @@ def render_history_page(history: list[dict]) -> None:
             st.write(f"- {output}")
     else:
         st.caption("Nenhum output registrado.")
+
+    execution_id = selected_execution.get("execution_id")
+    if not execution_id:
+        return
+
+    st.subheader("Evidence Center")
+    try:
+        evidence = read_evidence(execution_id)
+    except (OSError, RuntimeError, ValueError) as error:
+        logger.exception("Erro carregando evidências da execução %s", execution_id)
+        st.error(f"Não foi possível carregar as evidências: {error}")
+        return
+
+    if evidence is None:
+        st.caption(
+            "Não há pacote de evidências para esta execução. "
+            "Execuções anteriores ao Evidence Center não possuem hashes registrados."
+        )
+        return
+
+    if st.button(
+        "Abrir Execution Replay",
+        icon=":material/verified_user:",
+    ):
+        st.session_state["certificate_execution_id"] = execution_id
+        st.session_state["pending_navigation"] = "Execution Replay"
+        st.rerun()
+
+    st.caption(
+        f"Registro local criado em {evidence['recorded_at']}. "
+        "Os hashes SHA-256 permitem conferir a integridade dos arquivos."
+    )
+    if evidence.get("fingerprint"):
+        st.caption("Execution fingerprint")
+        st.code(evidence["fingerprint"], language=None)
+    if evidence.get("quality"):
+        render_quality_report(evidence["quality"])
+
+    evidence_columns = st.columns(2)
+    for column, title, files in (
+        (evidence_columns[0], "Entradas", evidence["inputs"]),
+        (evidence_columns[1], "Saídas", evidence["outputs"]),
+    ):
+        column.markdown(f"**{title} · {len(files)} arquivo(s)**")
+        for file in files:
+            column.caption(
+                f"{file['name']} · {file['size_bytes']:,} bytes".replace(",", ".")
+            )
+            column.code(file["sha256"], language=None)
+
+    st.download_button(
+        "Exportar evidências (JSON)",
+        data=json.dumps(evidence, ensure_ascii=False, indent=2),
+        file_name=f"evidencias_{execution_id}.json",
+        mime="application/json",
+        icon=":material/verified:",
+        key=f"history_evidence_{execution_id}",
+    )

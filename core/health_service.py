@@ -1,13 +1,160 @@
+import math
 import sqlite3
-from pathlib import Path
+from statistics import fmean
 from typing import Any
 
+from core.evidence_service import read_evidence
+from core.history_service import HistoryService
 from core.manifest_generator import ManifestGenerator
 from core.manifest_loader import load_manifest
 from core.settings import BASE_DIR, DATABASE_PATH, MANIFESTS_DIR
 
 
 class HealthService:
+
+    @staticmethod
+    def project_metrics(
+        projects: list[Any],
+        history: list[dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Aggregate project metrics from persisted execution history/evidence."""
+        executions = (
+            HistoryService.get_history(limit=None) if history is None else history
+        )
+        aggregated: dict[str, dict[str, Any]] = {}
+
+        def value(record: Any, key: str, default: Any = None) -> Any:
+            if isinstance(record, dict):
+                return record.get(key, default)
+            return getattr(record, key, default)
+
+        def empty_metrics(project_id: str, project_name: str) -> dict[str, Any]:
+            return {
+                "project_id": project_id,
+                "project_name": project_name,
+                "executions_total": 0,
+                "successful_executions": 0,
+                "failed_executions": 0,
+                "durations": [],
+                "quality_scores": [],
+                "approvals": 0,
+                "rejections": 0,
+                "reviews": 0,
+                "inputs_processed": 0,
+                "outputs_generated": 0,
+                "latest_execution": None,
+            }
+
+        for project in projects:
+            project_id = value(project, "id")
+            if isinstance(project_id, str) and project_id:
+                project_name = value(project, "name", project_id)
+                aggregated[project_id] = empty_metrics(
+                    project_id,
+                    str(project_name or project_id),
+                )
+
+        for execution in executions:
+            project_id = value(execution, "project_id")
+            if not isinstance(project_id, str) or not project_id:
+                continue
+            metrics = aggregated.setdefault(
+                project_id,
+                empty_metrics(
+                    project_id,
+                    str(value(execution, "project_name", project_id) or project_id),
+                ),
+            )
+            metrics["executions_total"] += 1
+            status = str(value(execution, "status", "")).lower()
+            if status == "success":
+                metrics["successful_executions"] += 1
+            elif status in {"failed", "error"}:
+                metrics["failed_executions"] += 1
+
+            duration = value(execution, "duration_seconds")
+            if (
+                isinstance(duration, (int, float))
+                and not isinstance(duration, bool)
+                and math.isfinite(duration)
+                and duration >= 0
+            ):
+                metrics["durations"].append(float(duration))
+
+            execution_id = value(execution, "execution_id")
+            evidence = (
+                read_evidence(execution_id)
+                if isinstance(execution_id, str) and execution_id
+                else None
+            )
+            if evidence is not None:
+                quality = evidence.get("quality")
+                score = quality.get("score") if isinstance(quality, dict) else None
+                if (
+                    isinstance(score, (int, float))
+                    and not isinstance(score, bool)
+                    and math.isfinite(score)
+                ):
+                    metrics["quality_scores"].append(float(score))
+                certificate_status = evidence.get("certificate_status")
+                status_counter = {
+                    "approved": "approvals",
+                    "rejected": "rejections",
+                    "review": "reviews",
+                }.get(certificate_status) if isinstance(certificate_status, str) else None
+                if status_counter:
+                    metrics[status_counter] += 1
+
+            if evidence is not None:
+                input_files = evidence.get("inputs", [])
+                output_files = evidence.get("outputs", [])
+            else:
+                input_files = value(execution, "uploaded_files", [])
+                output_files = value(execution, "outputs", [])
+            metrics["inputs_processed"] += (
+                len(input_files) if isinstance(input_files, list) else 0
+            )
+            metrics["outputs_generated"] += (
+                len(output_files) if isinstance(output_files, list) else 0
+            )
+
+            if metrics["latest_execution"] is None:
+                metrics["latest_execution"] = {
+                    "execution_id": execution_id,
+                    "status": value(execution, "status"),
+                    "timestamp": (
+                        value(execution, "finished_at")
+                        or value(execution, "end_time")
+                        or value(execution, "started_at")
+                        or value(execution, "start_time")
+                    ),
+                }
+
+        results = []
+        for metrics in aggregated.values():
+            durations = metrics.pop("durations")
+            scores = metrics.pop("quality_scores")
+            total = metrics["executions_total"]
+            metrics.update(
+                {
+                    "success_rate": (
+                        metrics["successful_executions"] / total * 100
+                        if total
+                        else None
+                    ),
+                    "average_duration_seconds": fmean(durations) if durations else None,
+                    "minimum_duration_seconds": min(durations) if durations else None,
+                    "maximum_duration_seconds": max(durations) if durations else None,
+                    "average_quality_score": fmean(scores) if scores else None,
+                    "last_quality_score": scores[0] if scores else None,
+                }
+            )
+            results.append(metrics)
+
+        return sorted(
+            results,
+            key=lambda item: (item["project_name"].casefold(), item["project_id"]),
+        )
 
     @staticmethod
     def diagnose() -> dict[str, Any]:

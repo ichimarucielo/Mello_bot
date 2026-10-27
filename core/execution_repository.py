@@ -14,7 +14,7 @@ class ExecutionRepository(ABC):
         """Persists one execution payload."""
 
     @abstractmethod
-    def list(self, limit: int = 10) -> list[ExecutionPayload]:
+    def list(self, limit: int | None = 10) -> list[ExecutionPayload]:
         """Returns executions ordered from newest to oldest."""
 
     @abstractmethod
@@ -35,8 +35,8 @@ class JsonExecutionRepository(ExecutionRepository):
             encoding="utf-8",
         )
 
-    def list(self, limit: int = 10) -> list[ExecutionPayload]:
-        if limit <= 0 or not self.folder.exists():
+    def list(self, limit: int | None = 10) -> list[ExecutionPayload]:
+        if (limit is not None and limit <= 0) or not self.folder.exists():
             return []
 
         executions = []
@@ -53,7 +53,7 @@ class JsonExecutionRepository(ExecutionRepository):
             ),
             reverse=True,
         )
-        return executions[:limit]
+        return executions if limit is None else executions[:limit]
 
     def get(self, execution_id: str) -> ExecutionPayload | None:
         for payload in self.list(limit=10000):
@@ -191,20 +191,21 @@ class SQLiteExecutionRepository(ExecutionRepository):
                 ],
             )
 
-    def list(self, limit: int = 10) -> list[ExecutionPayload]:
-        if limit <= 0:
+    def list(self, limit: int | None = 10) -> list[ExecutionPayload]:
+        if limit is not None and limit <= 0:
             return []
 
         with self._connect() as connection:
-            rows = connection.execute(
-                """
+            query = """
                 SELECT execution_id, payload
                 FROM executions
                 ORDER BY started_at DESC
-                LIMIT ?
-                """,
-                (limit,),
-            ).fetchall()
+            """
+            if limit is not None:
+                query += " LIMIT ?"
+                rows = connection.execute(query, (limit,)).fetchall()
+            else:
+                rows = connection.execute(query).fetchall()
 
             executions = []
             for row in rows:

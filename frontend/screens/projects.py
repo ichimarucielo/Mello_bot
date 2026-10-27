@@ -1,7 +1,9 @@
 import logging
+from html import escape
 
 import streamlit as st
 
+from frontend.common import render_page_header
 
 
 # =============================================================================
@@ -14,10 +16,14 @@ logger = logging.getLogger(__name__)
 
 
 def render_projects_page(projects: dict) -> None:
-    st.header("Projetos")
-    st.markdown('<div class="eyebrow">Governança</div>', unsafe_allow_html=True)
-    st.title("Projetos", anchor=False)
-    st.caption("O catálogo central das automações da sua organização.")
+    render_page_header(
+        "Governança inteligente",
+        "Projetos",
+        "O catálogo central das automações da sua organização.",
+    )
+    if not projects:
+        st.info("Nenhum projeto cadastrado. Crie uma automação no ValidaAI Studio para começar.")
+        return
 
     project_columns = st.columns(2)
     for index, project in enumerate(projects.values()):
@@ -25,9 +31,9 @@ def render_projects_page(projects: dict) -> None:
             st.markdown(
                 f"""
                 <div class="project-card">
-                    <div class="project-title">{project.name}</div>
-                    <div class="project-meta"><span class="status-dot">●</span> Ativo &nbsp; · &nbsp; {project.category.title()}</div>
-                    <div class="project-meta">{project.description}</div>
+                    <div class="project-title">{escape(project.name)}</div>
+                    <div class="project-meta"><span class="status-dot">●</span> Ativo &nbsp; · &nbsp; {escape(project.category.title())}</div>
+                    <div class="project-meta">{escape(project.description)}</div>
                     <div class="project-meta">{len(project.required_files)} inputs &nbsp; · &nbsp; {len(project.outputs)} outputs</div>
                 </div>
                 """,

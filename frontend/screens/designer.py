@@ -11,19 +11,97 @@ import streamlit as st
 # =============================================================================
 
 from core.logger import log_automation_event
-from core.models import OperationStep
+from core.models import Manifest, OperationStep
 from core.orchestrator import Orchestrator
 from core.pipeline_validator import PipelineValidator
+from core.project_search import search_projects
 
 
 logger = logging.getLogger(__name__)
 
-from frontend.common import call_ai_api, read_artifact, render_copy_button
+from frontend.common import (
+    call_ai_api,
+    read_artifact,
+    render_copy_button,
+    render_page_header,
+)
 
-def render_mello_ai_page() -> None:
-    st.markdown('<div class="eyebrow">Copilot para automações</div>', unsafe_allow_html=True)
-    st.title("MELLO AI", anchor=False)
-    st.caption("Descreva um processo. Receba uma automação estruturada para revisar, publicar e monitorar.")
+def render_project_discovery(projects: list[Manifest]) -> None:
+    with st.container(border=True):
+        st.subheader("Encontre automações parecidas", divider="blue")
+        st.caption(
+            "Busca local e gratuita em nomes, descrições, arquivos, colunas e entregas. "
+            "Usa correspondência lexical e equivalências de termos, sem modelo de IA."
+        )
+        with st.form("project_discovery_form", border=False):
+            query = st.text_input(
+                "O que você quer automatizar?",
+                placeholder="Ex.: comparar relatórios do SAP e da Prefeitura",
+                key="project_discovery_query",
+            )
+            search_clicked = st.form_submit_button(
+                "Buscar no catálogo",
+                icon=":material/search:",
+                type="primary",
+            )
+
+        if search_clicked:
+            matches = search_projects(query, projects)
+            st.session_state["project_discovery_results"] = [
+                {
+                    "project_id": match.project.id,
+                    "matched_terms": match.matched_terms,
+                }
+                for match in matches
+            ]
+            st.session_state["project_discovery_has_searched"] = True
+
+        if not st.session_state.get("project_discovery_has_searched"):
+            return
+
+        projects_by_id = {project.id: project for project in projects}
+        results = st.session_state.get("project_discovery_results", [])
+        if not results:
+            st.info(
+                "Nenhuma automação encontrada com esses termos. "
+                "Tente descrever outros arquivos ou operações."
+            )
+            return
+
+        st.caption(f"{len(results)} automação(ões) relacionada(s) encontrada(s).")
+        for result in results:
+            project = projects_by_id.get(result["project_id"])
+            if project is None:
+                continue
+            with st.container(border=True):
+                details, action = st.columns([3, 1])
+                details.markdown(f"**{project.name}**")
+                details.caption(
+                    f"{project.category.title()} · {project.runtime}"
+                )
+                details.write(project.description[:240].strip())
+                details.caption(
+                    "Termos relacionados: "
+                    + ", ".join(result["matched_terms"])
+                )
+                if action.button(
+                    "Executar projeto",
+                    icon=":material/play_arrow:",
+                    width="stretch",
+                    key=f"discover_project_{project.id}",
+                ):
+                    st.session_state["execution_project_id"] = project.id
+                    st.session_state["pending_navigation"] = "Execuções"
+                    st.rerun()
+
+
+def render_mello_ai_page(projects: list[Manifest]) -> None:
+    render_page_header(
+        "Copiloto de automação",
+        "ValidaAI Studio",
+        "Descreva um processo. Receba uma automação estruturada para revisar, validar e publicar.",
+    )
+    render_project_discovery(projects)
     from frontend.v3_designer import render_library, render_v3_designer
     render_library()
     if st.session_state.get("mello_ai_manifest_data", {}).get("runtime") == "declarative":
@@ -52,7 +130,7 @@ def render_mello_ai_page() -> None:
     st.write("**Exemplos rápidos**")
     example_columns = st.columns(len(examples))
     for column, (label, example) in zip(example_columns, examples.items()):
-        if column.button(label, use_container_width=True, key=f"ai_example_{label}"):
+        if column.button(label, width="stretch", key=f"ai_example_{label}"):
             st.session_state["mello_ai_prompt"] = example
 
     prompt = st.text_area(
