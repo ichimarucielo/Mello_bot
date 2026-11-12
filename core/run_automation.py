@@ -22,6 +22,9 @@ def resolve_inputs(project, input_dir):
 
     for path in sorted(folder.iterdir()):
 
+        if path.name == "execution_result.json":
+            continue
+
         if not path.is_file():
             raise ValueError(
                 f"A pasta da solicitação contém uma subpasta: {path.name}"
@@ -45,11 +48,6 @@ def resolve_inputs(project, input_dir):
                 f"Formato não declarado no projeto: {path.name}"
             )
 
-        columns = {
-            normalize_column(name)
-            for name in Validator.get_columns(path)
-        }
-
         candidates = [
             item
             for item in candidates
@@ -59,7 +57,7 @@ def resolve_inputs(project, input_dir):
                     *item.required_columns,
                     *item.critical_columns
                 ]
-            } <= columns
+            } <= {normalize_column(name) for name in Validator.get_columns(path, item)}
         ]
 
         if len(candidates) != 1:
@@ -164,9 +162,7 @@ def main(argv=None):
                 "project_id": project.id,
                 "files": files,
                 "output_folder": str(
-                    Orchestrator.get_project_output_folder(
-                        project
-                    )
+                    result.output_folder or Orchestrator.get_project_output_folder(project)
                 )
             }
 

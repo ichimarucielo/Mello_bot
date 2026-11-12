@@ -143,6 +143,32 @@ O freeze anterior foi preservado como evidência em
 [requirements-before.txt](reports/cleanup/requirements-before.txt), sem uso na instalação padrão.
 O teste de SharePoint é opcional; o backend de storage SharePoint ainda exige implementação.
 
+## IA Quarteto / autofaturamento atualizado
+
+O catálogo `ia_quarteto` integra o projeto externo atualizado no commit `40fa0fe`.
+O checkout padrão deve estar em `../ia_quarteto-`, ao lado deste repositório;
+se estiver em outro caminho na máquina executora, ajuste `project_path` em
+`manifests/ia_quarteto.yaml`. O código de negócio continua no repositório externo.
+
+O novo IA Quarteto publica Check, Report e `manifest.json` em uma pasta exclusiva
+por execução. O ValidaAI usa os caminhos devolvidos por `main(argv)` pelo protocolo
+opt-in `python_return_paths_v1`, verifica os hashes dos Excel no manifesto e salva
+a pasta no histórico. A interface, o CLI e os downloads por execução passam a usar
+essa publicação. Excel antigos na raiz de `data/output` não comprovam sucesso.
+
+As entradas seguem o contrato atual: Prefeitura com NF, tomador, valor e situação;
+FS10N com referência, tipo de documento e montante; Billing com as 16 colunas do
+Report. Na FS10N, a identificação e a validação procuram o cabeçalho nas primeiras
+20 linhas. O resultado JSON informa `output_folder` e `publication_manifest`, para
+que o Power Automate possa encaminhar exatamente os arquivos daquela solicitação.
+`GET /executions/{execution_id}/outputs/{file_name}` baixa uma saída histórica
+sem substituí-la pela publicação mais recente do projeto.
+
+O comando do Desktop permanece o mesmo. Atualize os dois checkouts antes de executar.
+Competência e critério de data não são presumidos; sem configuração explícita desses
+argumentos no contrato, o IA Quarteto registra período não validado e aceite de negócio
+pendente. Veja [a validação desta integração](reports/INTEGRACAO_IA_QUARTETO.md).
+
 ## Executar anexos de uma solicitação externa
 
 O Desktop pode baixar os anexos do OneDrive para uma pasta exclusiva por solicitação,

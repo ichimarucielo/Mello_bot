@@ -43,7 +43,8 @@ def test_run_project_maps_executes_validates_and_logs():
         status=ExecutionStatus.SUCCESS,
         duration_seconds=1.25,
     )
-    mapped_files = {"prefeitura": {}}
+    mapped_files = {key: {"path": value} for key, value in
+                    Orchestrator.build_project_files("ia_quarteto", Orchestrator.get_project("ia_quarteto")).items()}
     output_result = {
         "found": [{"name": "Report_Faturamento.xlsx"}],
         "missing": [],
@@ -67,7 +68,7 @@ def test_run_project_maps_executes_validates_and_logs():
         )
 
     assert result.status == "success"
-    assert result.mapped_files == ["prefeitura"]
+    assert result.mapped_files == ["prefeitura", "fs10n", "zsd008"]
     assert result.outputs == ["Report_Faturamento.xlsx"]
     assert result.execution_id
     map_files.assert_called_once()

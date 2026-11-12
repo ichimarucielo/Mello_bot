@@ -464,7 +464,7 @@ def render_executions_page(projects):
                     execution_id=execution_id,
                 )
 
-            output_result = Orchestrator.validate_outputs(project)
+            output_result = Orchestrator.validate_outputs(project, execution_id)
             st.success(
                 "ETL executado com sucesso!"
             )

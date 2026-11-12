@@ -88,7 +88,7 @@ class Validator:
         )
 
     @staticmethod
-    def get_columns(file_path: Path) -> list:
+    def get_columns(file_path: Path, file_definition: RequiredFile | None = None) -> list:
         extension = file_path.suffix.lower()
 
         if extension == ".csv":
@@ -103,6 +103,18 @@ class Validator:
 
         if extension in [".xlsx", ".xls"]:
             try:
+                search_rows = (file_definition.read_options.get("header_search_rows", 0)
+                               if file_definition is not None else 0)
+                if search_rows:
+                    if type(search_rows) is not int or not 1 <= search_rows <= 100:
+                        raise ValueError("header_search_rows deve estar entre 1 e 100.")
+                    raw = pd.read_excel(file_path, header=None, nrows=search_rows)
+                    expected = {normalize_column(name) for name in
+                                [*file_definition.required_columns, *file_definition.critical_columns]}
+                    for row in raw.itertuples(index=False, name=None):
+                        columns = [str(name).strip() for name in row]
+                        if expected <= {normalize_column(name) for name in columns}:
+                            return columns
                 df = pd.read_excel(file_path, nrows=0)
             except Exception as error:
                 raise ValueError(
@@ -123,11 +135,13 @@ class Validator:
     def validate_columns(
         cls,
         file_path: Path,
-        required_columns: list[str]
+        required_columns: list[str],
+        file_definition: RequiredFile | None = None,
     ) -> dict:
 
         # Aqui o erro amigável de leitura já pode estourar
-        original_columns = cls.get_columns(file_path)
+        original_columns = (cls.get_columns(file_path, file_definition) if file_definition
+                            else cls.get_columns(file_path))
 
         normalized_columns = {
             normalize_column(column)
@@ -173,12 +187,14 @@ class Validator:
 
         validation_result = cls.validate_columns(
             file_path=file_path,
-            required_columns=file_definition.required_columns
+            required_columns=file_definition.required_columns,
+            file_definition=file_definition,
         )
         critical_result = (
             cls.validate_columns(
                 file_path=file_path,
                 required_columns=file_definition.critical_columns,
+                file_definition=file_definition,
             )
             if file_definition.critical_columns
             else {

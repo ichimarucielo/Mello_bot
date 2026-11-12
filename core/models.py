@@ -127,6 +127,8 @@ class ExecutionResult(BaseModel):
     uploaded_files: list[str] = Field(default_factory=list)
 
     step_metrics: list[dict[str, Any]] = Field(default_factory=list)
+    output_folder: str | None = None
+    publication_manifest: str | None = None
 
 
 class RunProjectResult(BaseModel):
@@ -137,6 +139,8 @@ class RunProjectResult(BaseModel):
     outputs: list[str]
 
     execution_id: str | None = None
+    output_folder: str | None = None
+    publication_manifest: str | None = None
 
 
 class AutomationRequest(BaseModel):

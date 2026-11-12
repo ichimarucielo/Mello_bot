@@ -5,10 +5,17 @@ name: Faturamento - Check e Report
 category: faturamento
 
 description: >
-  Conciliação SAP x Prefeitura e geração
-  de workbook de faturamento.
+  Conciliação Prefeitura x FS10N x Billing, com Check e Report, diagnósticos
+  de valor, cancelamento, cadastro e controle de entradas. Publicação auditável
+  por execução; geração técnica não representa aprovação do fechamento.
 
-project_path: ../IA_QUARTETO
+project_path: ../ia_quarteto-
+runtime: external
+project_origin: existing
+result_protocol: python_return_paths_v1
+output_folder: data/output
+source_repository: https://github.com/ichimarucielo/ia_quarteto-
+source_revision: 40fa0fe
 
 entrypoint:
   script: main.py
@@ -22,9 +29,9 @@ required_files:
       - csv
     required_columns:
       - Numero NF
-      - Numero RPS
-      - CNPJ
+      - Tomador
       - Valor Serviço
+      - Nf Ativa
 
   - id: fs10n
     display_name: FS10N
@@ -32,9 +39,11 @@ required_files:
     accepted_extensions:
       - xlsx
     required_columns:
-      - Nº documento
-      - Conta
+      - Referência
+      - Tipo de documento
       - Montante em moeda interna
+    read_options:
+      header_search_rows: 20
 
   - id: zsd008
     display_name: ZSD008
@@ -42,10 +51,22 @@ required_files:
     accepted_extensions:
       - xlsx
     required_columns:
+      - Razão Social
+      - CNPJ
+      - Descrição
       - Nº Nota Fiscal
       - N° RPS
       - Fatura Billing
+      - Data RPS
       - Valor Bruto
+      - Período
+      - Data Vencimento
+      - Discriminação
+      - Link  NFS-e
+      - Link  Boleto
+      - Qtde Transação
+      - Preço Unitário
+      - Substituição
 
 outputs:
   - Check_Faturamento.xlsx

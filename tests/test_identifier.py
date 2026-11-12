@@ -8,7 +8,7 @@ from core.identifier import Identifier
 def test_identify_matches_file_definition(tmp_path: Path):
     file_path = tmp_path / "prefeitura.csv"
     pd.DataFrame(
-        columns=["Numero NF", "Numerp RPS", "CNPJ", "Valor Serviço"]
+        columns=["Numero NF", "Tomador", "Valor Serviço", "Nf Ativa"]
     ).to_csv(file_path, sep=";", index=False)
 
     result = Identifier.identify(file_path)

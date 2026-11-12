@@ -50,6 +50,7 @@ class Executor:
         started_at = datetime.now()
         manifest = load_manifest(project_id)
         declarative = getattr(manifest, "runtime", "external") == "declarative"
+        returned_outputs = getattr(manifest, "result_protocol", None) == "python_return_paths_v1"
         timeout_seconds = getattr(manifest, "timeout_seconds", 1800)
 
         project_path = (
@@ -86,10 +87,15 @@ class Executor:
             *getattr(manifest.entrypoint, "arguments", []),
         ]
         process_options = {}
+        if returned_outputs:
+            args = [args[0], "-m", "core.external_runner", "--script", str(script_path),
+                    "--output-root", str(project_path / getattr(manifest, "output_folder", "data/output")),
+                    "--expected", json.dumps(manifest.outputs), "--", *args[2:]]
         if declarative:
             project_path.mkdir(parents=True, exist_ok=True)
             args = [sys.executable, "-m", "core.pipeline_engine", "--manifest",
                     str((manifest_loader.MANIFESTS_PATH / f"{project_id}.yaml").resolve())]
+        if declarative or returned_outputs:
             environment = os.environ.copy()
             environment["PYTHONPATH"] = os.pathsep.join(filter(None, [
                 str(Path(__file__).resolve().parents[1]), environment.get("PYTHONPATH")
@@ -150,6 +156,14 @@ class Executor:
             
             # Mensagem que o usuário vai ver (amigável)
             user_friendly_error = Executor._parse_subprocess_error(result.stderr)
+            if returned_outputs:
+                for line in reversed(result.stderr.splitlines()):
+                    if "Fechamento não publicado:" in line:
+                        user_friendly_error = line.split("Fechamento não publicado:", 1)[1].strip()
+                        break
+                    if line.startswith(("ValueError: ", "FileNotFoundError: ")):
+                        user_friendly_error = line.split(": ", 1)[1]
+                        break
             if declarative:
                 for line in reversed(result.stderr.splitlines()):
                     if line.startswith("ValueError: Etapa "):
@@ -173,7 +187,7 @@ class Executor:
             )
 
         pipeline_result = {}
-        if declarative:
+        if declarative or returned_outputs:
             pipeline_result = json.loads(result.stdout.strip().splitlines()[-1])
 
         log_execution_success(
@@ -192,4 +206,6 @@ class Executor:
             duration_seconds=duration_seconds,
             outputs=pipeline_result.get("outputs", []),
             step_metrics=pipeline_result.get("steps", []),
+            output_folder=pipeline_result.get("output_folder"),
+            publication_manifest=pipeline_result.get("publication_manifest"),
         )

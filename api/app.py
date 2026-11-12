@@ -205,7 +205,7 @@ def get_execution_outputs(execution_id: str):
     except ProjectNotFoundError:
         raise HTTPException(status_code=404, detail="Projeto não encontrado")
 
-    output_folder = Orchestrator.get_project_output_folder(project)
+    output_folder = Orchestrator.get_project_output_folder(project, execution)
     return [
         {
             "name": output_name,
@@ -214,6 +214,23 @@ def get_execution_outputs(execution_id: str):
         for output_name in execution.get("outputs", [])
         if (output_folder / output_name).is_file()
     ]
+
+
+@app.get("/executions/{execution_id}/outputs/{file_name}")
+def download_execution_output(execution_id: str, file_name: str):
+    execution = HistoryService.get_execution(execution_id)
+    if execution is None or file_name not in execution.get("outputs", []):
+        raise HTTPException(status_code=404, detail="Saída da execução não encontrada")
+    try:
+        project = Orchestrator.get_project(execution["project_id"])
+        folder = Orchestrator.get_project_output_folder(project, execution)
+        path = (folder / file_name).resolve()
+        path.relative_to(folder.resolve())
+    except (ProjectNotFoundError, ValueError):
+        raise HTTPException(status_code=404, detail="Saída da execução não encontrada")
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Saída da execução não encontrada")
+    return FileResponse(path=path, filename=file_name)
 
 
 @app.get(

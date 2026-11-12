@@ -1,0 +1,46 @@
+{
+  "source_revision": "40fa0fe",
+  "passed": true,
+  "checks": {
+    "real_cli_run": true,
+    "schema_based_mapping_with_arbitrary_names": true,
+    "output_sha256": true,
+    "persisted_publication_folder": true,
+    "execution_api_listing": true,
+    "execution_api_download": true
+  },
+  "status": "generated",
+  "business_approval": "pending",
+  "period_validated": false,
+  "outputs": {
+    "Check_Faturamento.xlsx": {
+      "sha256": "4159e76ff8d1755a6598197c1e2ab0249ff9c4b17e4b0387106e8c8d141a7817",
+      "sheets": {
+        "SAP x Prefeitura": 8,
+        "Prefeitura Emitidas": 2209,
+        "Notas Emitidas Razao": 2430,
+        "Estornadas Razao": 35,
+        "Prefeitura Canceladas": 30,
+        "Cancelamentos": 39,
+        "Excecoes": 113,
+        "Divergencias_Valor": 0,
+        "RV_Sem_Prefeitura_Ativa": 164,
+        "Controle_Entradas": 31
+      }
+    },
+    "Report_Faturamento.xlsx": {
+      "sha256": "acb3f7ea17c1ccbd60e24df7c76043c4dc2067ebc46330c248766eaf035451ff",
+      "sheets": {
+        "SAP x Prefeitura": 12,
+        "Notas Emitidas": 2561,
+        "Nao_Conciliadas": 254,
+        "Setup": 24,
+        "Contratos Cielo": 17,
+        "Divergencias_Valor": 0,
+        "Canceladas_Billing": 0,
+        "Cadastro_Divergente": 0,
+        "Controle_Entradas": 31
+      }
+    }
+  }
+}

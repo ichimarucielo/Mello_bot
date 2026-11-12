@@ -111,9 +111,27 @@ class Orchestrator:
         }
 
     @staticmethod
-    def get_project_output_folder(project: Manifest) -> Path:
+    def get_project_output_root(project: Manifest) -> Path:
         output_folder = getattr(project, "output_folder", "data/output")
         return BASE_DIR / project.project_path / output_folder
+
+    @staticmethod
+    def get_project_output_folder(project: Manifest, execution: dict | None = None) -> Path:
+        root = Orchestrator.get_project_output_root(project).resolve()
+        if getattr(project, "result_protocol", None) != "python_return_paths_v1":
+            return root
+        if execution is None:
+            from core.history_service import HistoryService
+            execution = next((item for item in HistoryService.get_history(limit=None)
+                              if item.get("project_id") == project.id and item.get("status") == "success"
+                              and item.get("output_folder")), {})
+        if not execution.get("output_folder"):
+            return root / "__no_published_run__"
+        folder = Path(execution["output_folder"]).resolve()
+        folder.relative_to(root)
+        if folder == root:
+            raise ValueError("A execução precisa apontar para uma publicação exclusiva.")
+        return folder
 
     @staticmethod
     def validate_uploaded_files(
@@ -196,9 +214,13 @@ class Orchestrator:
         return validation_results, all_valid
 
     @staticmethod
-    def validate_outputs(project: Manifest) -> dict[str, Any]:
+    def validate_outputs(project: Manifest, execution_id: str | None = None) -> dict[str, Any]:
+        execution = None
+        if execution_id is not None:
+            from core.history_service import HistoryService
+            execution = HistoryService.get_execution(execution_id) or {}
         return OutputValidator.validate(
-            output_folder=Orchestrator.get_project_output_folder(project),
+            output_folder=Orchestrator.get_project_output_folder(project, execution),
             expected_outputs=project.outputs,
         )
 
@@ -262,7 +284,7 @@ class Orchestrator:
         ]
 
         output_result = OutputValidator.validate(
-            output_folder=cls.get_project_output_folder(project),
+            output_folder=cls.get_project_output_folder(project, execution_result.model_dump(mode="json")),
             expected_outputs=project.outputs,
         )
 
@@ -288,4 +310,6 @@ class Orchestrator:
             mapped_files=list(mapped_files or project_files),
             outputs=[output["name"] for output in output_result["found"]],
             execution_id=execution_id,
+            output_folder=execution_result.output_folder,
+            publication_manifest=execution_result.publication_manifest,
         )

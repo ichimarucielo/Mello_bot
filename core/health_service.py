@@ -189,6 +189,9 @@ class HealthService:
                     "output_folder",
                     "data/output",
                 )
+                if getattr(manifest, "result_protocol", None) == "python_return_paths_v1":
+                    from core.orchestrator import Orchestrator
+                    output_folder = Orchestrator.get_project_output_folder(manifest)
                 item["outputs"] = all(
                     (output_folder / output).exists()
                     for output in manifest.outputs
@@ -325,6 +328,9 @@ class HealthService:
                 manifest = load_manifest(manifest_path.stem)
                 project_dir = (BASE_DIR / manifest.project_path).resolve()
                 output_dir = project_dir / getattr(manifest, "output_folder", "data/output")
+                if getattr(manifest, "result_protocol", None) == "python_return_paths_v1":
+                    from core.orchestrator import Orchestrator
+                    output_dir = Orchestrator.get_project_output_folder(manifest)
                 generated_outputs = [
                     output
                     for output in manifest.outputs
