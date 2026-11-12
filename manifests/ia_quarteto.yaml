@@ -5,9 +5,10 @@ name: Faturamento - Check e Report
 category: faturamento
 
 description: >
-  Conciliação Prefeitura x FS10N x Billing, com Check e Report, diagnósticos
+  Conciliação Prefeitura x FS10N x Billing, com Check, Report e Painel Geral, diagnósticos
   de valor, cancelamento, cadastro e controle de entradas. Publicação auditável
-  por execução; geração técnica não representa aprovação do fechamento.
+  por execução, preservando o modelo financeiro com análise por conta e plataforma.
+  Geração técnica não representa aprovação do fechamento.
 
 project_path: ../ia_quarteto-
 runtime: external
@@ -15,10 +16,13 @@ project_origin: existing
 result_protocol: python_return_paths_v1
 output_folder: data/output
 source_repository: https://github.com/ichimarucielo/ia_quarteto-
-source_revision: 40fa0fe
+source_revision: 78970e51c29154642f6c94bf4212dffc6a306e34
 
 entrypoint:
   script: main.py
+  arguments:
+    - --layout
+    - modelo
 
 required_files:
 
@@ -71,3 +75,4 @@ required_files:
 outputs:
   - Check_Faturamento.xlsx
   - Report_Faturamento.xlsx
+  - Painel_Geral_Faturamento.xlsx

@@ -1,0 +1,251 @@
+{
+  "deliverables": "C:\\Users\\felip\\Mello_bot\\outputs\\01a12430-e93a-73b2-bcde-83788d498b91\\ia_quarteto_outubro",
+  "execution_id": "20261112_163608_38c0a399472847fda33db46023bdd7c8",
+  "period_validated": false,
+  "comparison": {
+    "execution_id": "20261112_163608_38c0a399472847fda33db46023bdd7c8",
+    "reference_commit": "f470412",
+    "inputs_commit": "87d3f81",
+    "period_validated": false,
+    "comparisons": [
+      {
+        "bloco": "Prefeitura do Check",
+        "gerado": 28079249.859999996,
+        "referencia": 28075536.169999994,
+        "diferenca": 3713.690000001341,
+        "nfs_diferentes": 3,
+        "detalhes": [
+          {
+            "NF": "126673",
+            "gerado": 20387.08,
+            "referencia": null,
+            "diferenca": 20387.08,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124507",
+            "gerado": null,
+            "referencia": 9530.53,
+            "diferenca": -9530.53,
+            "presenca_gerado": false,
+            "presenca_referencia": true
+          },
+          {
+            "NF": "125723",
+            "gerado": null,
+            "referencia": 7142.86,
+            "diferenca": -7142.86,
+            "presenca_gerado": false,
+            "presenca_referencia": true
+          }
+        ]
+      },
+      {
+        "bloco": "RV do Check",
+        "gerado": -28058862.779999997,
+        "referencia": -28075536.169999994,
+        "diferenca": 16673.38999999687,
+        "nfs_diferentes": 3,
+        "detalhes": [
+          {
+            "NF": "SEM REFERÊNCIA (grupo, não é NF)",
+            "gerado": null,
+            "referencia": -582565.9700000001,
+            "diferenca": 582565.9700000001,
+            "presenca_gerado": false,
+            "presenca_referencia": true
+          },
+          {
+            "NF": "126672",
+            "gerado": -582565.97,
+            "referencia": null,
+            "diferenca": -582565.97,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124507",
+            "gerado": null,
+            "referencia": -9530.53,
+            "diferenca": 9530.53,
+            "presenca_gerado": false,
+            "presenca_referencia": true
+          },
+          {
+            "NF": "125723",
+            "gerado": null,
+            "referencia": -7142.86,
+            "diferenca": 7142.86,
+            "presenca_gerado": false,
+            "presenca_referencia": true
+          }
+        ]
+      },
+      {
+        "bloco": "Billing do Report",
+        "gerado": 28416657.1,
+        "referencia": 28075536.169999994,
+        "diferenca": 341120.93000000715,
+        "nfs_diferentes": 16,
+        "detalhes": [
+          {
+            "NF": "125040",
+            "gerado": 110131.82,
+            "referencia": null,
+            "diferenca": 110131.82,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125043",
+            "gerado": 60928.68,
+            "referencia": null,
+            "diferenca": 60928.68,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124438",
+            "gerado": 50656.72,
+            "referencia": null,
+            "diferenca": 50656.72,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125037",
+            "gerado": 42870.29,
+            "referencia": null,
+            "diferenca": 42870.29,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125041",
+            "gerado": 18134.69,
+            "referencia": null,
+            "diferenca": 18134.69,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125038",
+            "gerado": 12896.1,
+            "referencia": null,
+            "diferenca": 12896.1,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125042",
+            "gerado": 12764.22,
+            "referencia": null,
+            "diferenca": 12764.22,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125039",
+            "gerado": 6151.64,
+            "referencia": null,
+            "diferenca": 6151.64,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "125055",
+            "gerado": 4591.84,
+            "referencia": null,
+            "diferenca": 4591.84,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124416",
+            "gerado": 3623.67,
+            "referencia": null,
+            "diferenca": 3623.67,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124429",
+            "gerado": 3623.67,
+            "referencia": null,
+            "diferenca": 3623.67,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124417",
+            "gerado": 3623.67,
+            "referencia": null,
+            "diferenca": 3623.67,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124415",
+            "gerado": 3623.67,
+            "referencia": null,
+            "diferenca": 3623.67,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124418",
+            "gerado": 3623.67,
+            "referencia": null,
+            "diferenca": 3623.67,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124543",
+            "gerado": 3196.74,
+            "referencia": null,
+            "diferenca": 3196.74,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          },
+          {
+            "NF": "124425",
+            "gerado": 679.84,
+            "referencia": null,
+            "diferenca": 679.84,
+            "presenca_gerado": true,
+            "presenca_referencia": false
+          }
+        ]
+      }
+    ]
+  },
+  "inputs_commit": "87d3f81",
+  "business_approval": "pending",
+  "status": "success",
+  "native_excel": [
+    {
+      "sheets": 18,
+      "file": "Check_Faturamento.xlsx",
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true
+    },
+    {
+      "sheets": 16,
+      "file": "Report_Faturamento.xlsx",
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true
+    },
+    {
+      "sheets": 8,
+      "file": "Painel_Geral_Faturamento.xlsx",
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true
+    }
+  ],
+  "publication_manifest": "C:\\Users\\felip\\ia_quarteto-\\data\\output\\20261112T193618_291591Z_1bb13411301d\\manifest.json",
+  "output_folder": "C:\\Users\\felip\\ia_quarteto-\\data\\output\\20261112T193618_291591Z_1bb13411301d",
+  "code_published": true,
+  "source_published_revision": "78970e51c29154642f6c94bf4212dffc6a306e34"
+}

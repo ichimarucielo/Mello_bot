@@ -1,5 +1,10 @@
 # Integração do IA Quarteto atualizado
 
+A restauração posterior do esqueleto financeiro está documentada em
+[RESTAURACAO_CORPO_RELATORIOS.md](RESTAURACAO_CORPO_RELATORIOS.md). As contagens
+de abas abaixo registram a integração tabular anterior; o layout financeiro
+restaurado entrega 18 abas no Check, 16 no Report e oito no novo Painel Geral.
+
 Validação em 12/11/2026. Código externo: repositório `ia_quarteto-`,
 commit `40fa0fe`, já sincronizado com `origin/main`. O checkout do Mello foi
 atualizado por fast-forward até `5cb0277`, preservando as mudanças ValidaAI,

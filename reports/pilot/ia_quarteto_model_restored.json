@@ -1,0 +1,139 @@
+{
+  "execution_id": "20261112_162659_5936ca038bf54a52a9fdd1bf8767bdb8",
+  "publication_folder": "C:\\Users\\felip\\ia_quarteto-\\data\\output\\20261112T192709_648995Z_835b7bce160a",
+  "delivery_folder": "C:\\Users\\felip\\Mello_bot\\outputs\\01a12430-e93a-73b2-bcde-83788d498b91\\ia_quarteto_restaurado",
+  "tests": {
+    "ia_quarteto": 57,
+    "mello_integration": 32
+  },
+  "native_excel": [
+    {
+      "sheets": 18,
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true,
+      "file": "Check_Faturamento.xlsx"
+    },
+    {
+      "sheets": 16,
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true,
+      "file": "Report_Faturamento.xlsx"
+    },
+    {
+      "sheets": 8,
+      "native_excel_formula_errors": 0,
+      "cached_values_match": true,
+      "file": "Painel_Geral_Faturamento.xlsx"
+    }
+  ],
+  "outputs": {
+    "Check_Faturamento.xlsx": {
+      "sha256": "39523126c04af8fa9b41d33e68cbc82361d4e1880790108a2908f1b73b49f657",
+      "sheets": {
+        "SAP x Prefeitura": 60,
+        "Prefeitura - Notas emitidas": 2211,
+        "Prefeitura completo canceladas": 34,
+        "Notas emitidas - Razão": 2432,
+        "Estornadas - Razão": 37,
+        "Nota Débito": 6,
+        "BALANCETE": 9,
+        "Cancelamento NF": 44,
+        "Cancelamento NFs": 44,
+        "Prefeitura - Canceladas": 32,
+        "Reclassificações - Ok": 4,
+        "Sheet1": 31,
+        "Controle_Execucao": 14,
+        "Excecoes": 114,
+        "Divergencias_Valor": 1,
+        "RV_Sem_Prefeitura_Ativa": 165,
+        "Controle_Entradas": 32,
+        "Resumo_Conciliação": 9
+      }
+    },
+    "Report_Faturamento.xlsx": {
+      "sha256": "607696f6df0cab3d220819df26f4ea2c245f61dd72536ca0ce77390d309fcce6",
+      "sheets": {
+        "Análise": 70,
+        "SAP x Prefeitura": 60,
+        "Notas Emitidas Atual": 2563,
+        "Setup Atual": 26,
+        "Contratos Cielo Atual": 19,
+        "BALANCETE": 9,
+        "ReceitaDetalhadaStelo_2024": 33,
+        "AntiFraude": 13,
+        "Controle_Execucao": 14,
+        "Produtos_sem_mapeamento": 2,
+        "Nao_Conciliadas": 255,
+        "Divergencias_Valor": 1,
+        "Canceladas_Billing": 1,
+        "Cadastro_Divergente": 1,
+        "Controle_Entradas": 32,
+        "Resumo_Conciliação": 13
+      }
+    },
+    "Painel_Geral_Faturamento.xlsx": {
+      "sha256": "39d62e858f7aaac248ed5f1bcf1d7c0a7e5d3bb4049bb486d2fce4b6025ba1e4",
+      "sheets": {
+        "Painel Geral": 43,
+        "Diagnósticos": 8,
+        "Métricas": 10,
+        "Conciliação por NF": 2353,
+        "Movimento por conta": 7,
+        "RV sem referência": 7,
+        "Prioridades": 257,
+        "Controle das fontes": 32
+      }
+    }
+  },
+  "business_approval": "pending",
+  "code_published": true,
+  "metrics": {
+    "Billing — valor bruto": 32418021.66,
+    "Prefeitura — NFs ativas": 32373001.47000001,
+    "SAP — RV do Check (absoluto da soma)": 27900901.74000001,
+    "NFs únicas com alerta": 256,
+    "Diferença Prefeitura total - Billing": 812818.5399999954,
+    "Diferença Prefeitura ativa - SAP Check": 4472099.730000004,
+    "NFs únicas nas três fontes": 2352,
+    "RV sem referência válida (linhas)": 6,
+    "Prefeitura — todas as situações": 33230840.2
+  },
+  "diagnostics": [
+    {
+      "category": "Ausência Prefeitura × Billing",
+      "unique_nfs": 254,
+      "chart_label": "Ausências"
+    },
+    {
+      "category": "Ativa sem RV no Check",
+      "unique_nfs": 113,
+      "chart_label": "Ativas sem RV"
+    },
+    {
+      "category": "Valor divergente no Report",
+      "unique_nfs": 0,
+      "chart_label": "Valor Report"
+    },
+    {
+      "category": "Valor divergente no Check",
+      "unique_nfs": 0,
+      "chart_label": "Valor Check"
+    },
+    {
+      "category": "Cancelada presente no Billing",
+      "unique_nfs": 0,
+      "chart_label": "Canceladas"
+    },
+    {
+      "category": "Cadastro divergente",
+      "unique_nfs": 0,
+      "chart_label": "Cadastro"
+    },
+    {
+      "category": "RV sem Prefeitura ativa",
+      "unique_nfs": 134,
+      "chart_label": "RV sem ativa"
+    }
+  ],
+  "source_published_revision": "78970e51c29154642f6c94bf4212dffc6a306e34"
+}
