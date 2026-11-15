@@ -1,5 +1,8 @@
 # Integração do IA Quarteto atualizado
 
+Estado atual (15/11/2026): [integração operacional 7c0fd64](ATUALIZACAO_IA_QUARTETO_7c0fd64.md).
+As seções abaixo são evidência histórica da integração de 12/11/2026.
+
 A restauração posterior do esqueleto financeiro está documentada em
 [RESTAURACAO_CORPO_RELATORIOS.md](RESTAURACAO_CORPO_RELATORIOS.md). As contagens
 de abas abaixo registram a integração tabular anterior; o layout financeiro

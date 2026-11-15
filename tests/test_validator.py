@@ -7,6 +7,23 @@ from core.models import RequiredFile
 from core.validator import Validator
 
 
+@pytest.mark.parametrize("extension", ["csv", "xlsx"])
+def test_column_alias_is_scoped_to_file_definition(tmp_path, extension):
+    path = tmp_path / f"source.{extension}"
+    frame = pd.DataFrame(columns=["Fatura Billing", "Valor Bruto"])
+    if extension == "csv":
+        frame.to_csv(path, index=False, sep=";")
+    else:
+        frame.to_excel(path, index=False)
+    definition = RequiredFile(id="zsd008", display_name="ZSD008", accepted_extensions=[extension],
+                              required_columns=["Fatura SAP", "Valor Bruto"],
+                              read_options={"column_aliases": {"Fatura SAP": ["Fatura Billing"]}})
+    assert Validator.validate_file(path, definition)["valid"] is True
+    assert "Fatura Billing" in Validator.get_columns(path)
+    definition.read_options = {}
+    assert Validator.validate_file(path, definition)["valid"] is False
+
+
 def test_validate_csv_columns_and_normalization(tmp_path: Path):
     file_path = tmp_path / "input.csv"
     pd.DataFrame(

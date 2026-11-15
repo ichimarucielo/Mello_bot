@@ -9,6 +9,14 @@ from core.models import RequiredFile
 class Validator:
 
     @staticmethod
+    def _canonical_columns(columns, file_definition):
+        """Aplica somente aliases declarados para esta entrada; não altera o arquivo."""
+        aliases = file_definition.read_options.get("column_aliases", {}) if file_definition else {}
+        lookup = {normalize_column(alias): canonical
+                  for canonical, names in aliases.items() for alias in names}
+        return [lookup.get(normalize_column(str(column)), str(column).strip()) for column in columns]
+
+    @staticmethod
     def _detect_encoding(file_path: Path) -> str:
         """Detecta o encoding do arquivo lendo uma amostra inicial."""
         try:
@@ -99,7 +107,7 @@ class Validator:
                 raise ValueError(f"O arquivo CSV não possui colunas válidas: {file_path.name}")
             
             # Limpa espaços extras nos nomes das colunas que o Pandas às vezes deixa
-            return [col.strip() for col in columns]
+            return Validator._canonical_columns(columns, file_definition)
 
         if extension in [".xlsx", ".xls"]:
             try:
@@ -112,7 +120,7 @@ class Validator:
                     expected = {normalize_column(name) for name in
                                 [*file_definition.required_columns, *file_definition.critical_columns]}
                     for row in raw.itertuples(index=False, name=None):
-                        columns = [str(name).strip() for name in row]
+                        columns = Validator._canonical_columns(row, file_definition)
                         if expected <= {normalize_column(name) for name in columns}:
                             return columns
                 df = pd.read_excel(file_path, nrows=0)
@@ -125,7 +133,7 @@ class Validator:
             if not columns:
                 raise ValueError(f"O arquivo Excel não possui colunas válidas: {file_path.name}")
             
-            return [col.strip() for col in columns]
+            return Validator._canonical_columns(columns, file_definition)
 
         raise ValueError(
             f"Formato de arquivo não suportado ('{extension}'). Use .csv, .xlsx ou .xls."

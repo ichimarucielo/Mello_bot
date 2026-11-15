@@ -1,22 +1,26 @@
+"""Integração opcional: sem credenciais no código e sem rede por padrão."""
+import os
+
 import pytest
-pytest.skip("SharePoint test skipped due to authentication issues", allow_module_level=True)
 
-from office365.runtime.auth.user_credential import UserCredential
-from office365.sharepoint.client_context import ClientContext
 
-# resto do arquivo...
-
-SITE_URL = "https://cielo-my.sharepoint.com/personal/feborges_cielo_com_br"
-
-USERNAME = "feborges@cielo.com.br"
-PASSWORD = "Maria060860."
-
-ctx = ClientContext(SITE_URL).with_credentials(
-    UserCredential(USERNAME, PASSWORD)
+@pytest.mark.skipif(
+    os.getenv("MELLO_TEST_SHAREPOINT") != "1",
+    reason="SharePoint opcional: exige opt-in e credenciais externas de teste.",
 )
-
-web = ctx.web
-ctx.load(web)
-ctx.execute_query()
-
-print(f"Conectado: {web.properties['Title']}")
+def test_sharepoint_connection():
+    names = ("MELLO_SHAREPOINT_SITE_URL", "MELLO_SHAREPOINT_USERNAME", "MELLO_SHAREPOINT_PASSWORD")
+    if not all(os.getenv(name) for name in names):
+        pytest.skip("Credenciais externas do SharePoint não configuradas.")
+    credentials = pytest.importorskip("office365.runtime.auth.user_credential")
+    client = pytest.importorskip("office365.sharepoint.client_context")
+    context = client.ClientContext(os.environ["MELLO_SHAREPOINT_SITE_URL"]).with_credentials(
+        credentials.UserCredential(
+            os.environ["MELLO_SHAREPOINT_USERNAME"],
+            os.environ["MELLO_SHAREPOINT_PASSWORD"],
+        )
+    )
+    web = context.web
+    context.load(web)
+    context.execute_query()
+    assert web.properties.get("Title")

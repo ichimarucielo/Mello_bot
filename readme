@@ -11,6 +11,24 @@ não é necessária para executar ou entregar o MVP.
 
 ## Interface ValidaAI
 
+A entrada do workspace é um copiloto financeiro: conversa para encontrar uma
+automação no catálogo, atalhos para conciliação e documentos, cartões de anexos e
+um plano explícito antes da execução. A tela de análise acompanha documentos,
+validação, processamento e resultados na mesma conversa. O plano precisa ser
+confirmado após validar as entradas; as etapas de progresso correspondem às
+chamadas reais do motor, conferência das saídas e emissão das evidências.
+
+As respostas são orientações locais baseadas no contrato e nos indicadores
+publicados. Não exigem LLM nem enviam documentos a um serviço de IA. Para IA
+Quarteto, o resumo lê os indicadores do Check e Report gerados naquela execução;
+valores ausentes não são apresentados como zero. Cada Excel pode ser pré-visualizado
+por aba antes do download (primeiras 12 linhas e até 30 colunas visíveis).
+
+Trocar o projeto ou qualquer documento invalida os resultados, o certificado e
+a conversa vinculados às entradas anteriores. Erros de cabeçalho indicam qual
+documento e coluna precisam de correção. O certificado permanece disponível por
+uma ação explícita; a execução não redireciona automaticamente para outra tela.
+
 A aplicação reúne visão geral, ValidaAI Studio, projetos, execução assistida,
 histórico, Execution Replay, Health Center, solicitações, arquivos gerados,
 administração e diagnóstico. A tela inicial apresenta indicadores operacionais
@@ -142,18 +160,24 @@ As dependências transitivas continuam sendo instaladas pelos pacotes principais
 O freeze anterior foi preservado como evidência em
 [requirements-before.txt](reports/cleanup/requirements-before.txt), sem uso na instalação padrão.
 O teste de SharePoint é opcional; o backend de storage SharePoint ainda exige implementação.
+Esse teste não acessa a rede por padrão. Para habilitá-lo em um ambiente de teste,
+configure `MELLO_TEST_SHAREPOINT=1`, `MELLO_SHAREPOINT_SITE_URL`,
+`MELLO_SHAREPOINT_USERNAME` e `MELLO_SHAREPOINT_PASSWORD` externamente.
+Credenciais não devem ser gravadas no código ou nos relatórios de teste.
 
 ## IA Quarteto / autofaturamento atualizado
 
-O catálogo `ia_quarteto` usa os modelos esperados recebidos no commit `f470412`
-e o exportador financeiro restaurado no projeto externo (`--layout modelo`).
+O catálogo `ia_quarteto` usa o pipeline operacional do projeto externo na revisão
+`7c0fd64263db71d847b8e8787b3091a811af381c`, com `--layout dados`.
 O checkout padrão deve estar em `../ia_quarteto-`, ao lado deste repositório;
 se estiver em outro caminho na máquina executora, ajuste `project_path` em
 `manifests/ia_quarteto.yaml`. O código de negócio continua no repositório externo.
 
-O corpo financeiro preserva as seções e a apresentação dos modelos, acrescentando
-os diagnósticos da conciliação. Apenas ZSD008, FS10N e Prefeitura alimentam o resultado;
-comparativo anterior e ajustes sem fonte ficam pendentes, sem reutilizar valores antigos.
+A primeira aba é `Insights`, seguida das seções financeiras e dados completos por
+finalidade. A conciliação e seus saldos consideram somente NFs ativas da Prefeitura.
+Canceladas e registros SAP sem Prefeitura permanecem em abas separadas, fora desses
+saldos. Apenas ZSD008, FS10N e Prefeitura alimentam o resultado; comparativo anterior
+e ajustes sem fonte ficam pendentes. Os modelos XLSX não são abertos na execução padrão.
 O IA Quarteto publica Check, Report, `Painel_Geral_Faturamento.xlsx` e `manifest.json` em uma pasta exclusiva
 por execução. O ValidaAI usa os caminhos devolvidos por `main(argv)` pelo protocolo
 opt-in `python_return_paths_v1`, verifica os hashes dos Excel no manifesto e salva
@@ -161,13 +185,15 @@ a pasta no histórico. A interface, o CLI e os downloads por execução passam a
 essa publicação. Excel antigos na raiz de `data/output` não comprovam sucesso.
 
 O Painel Geral cruza as três fontes por NF, reúne os diagnósticos do Check e do
-Report, apresenta KPIs, ranking de NFs para revisão e movimento SAP por conta.
+Report, apresenta KPIs e detalhes por NF ativa, com movimento SAP por conta e
+extratos separados para revisão.
 Cada NF entra uma única vez no total com alerta; categorias podem se sobrepor.
 Ausências não viram zero e valores nominais não são apresentados como perdas.
 
 As entradas seguem o contrato atual: Prefeitura com NF, tomador, valor e situação;
-FS10N com referência, tipo de documento e montante; Billing com as 16 colunas do
-Report. Na FS10N, a identificação e a validação procuram o cabeçalho nas primeiras
+FS10N com referência, tipo de documento e montante; ZSD008 com as 16 colunas do
+Report. O cabeçalho `Fatura SAP` aceita também o alias legado `Fatura Billing`,
+somente nessa entrada, sem alterar os arquivos enviados. Na FS10N, a identificação e a validação procuram o cabeçalho nas primeiras
 20 linhas. O resultado JSON informa `output_folder` e `publication_manifest`, para
 que o Power Automate possa encaminhar exatamente os arquivos daquela solicitação.
 `GET /executions/{execution_id}/outputs/{file_name}` baixa uma saída histórica

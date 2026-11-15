@@ -150,7 +150,7 @@ def test_failed_execution_also_gets_a_rejected_certificate(tmp_path, monkeypatch
     assert read_evidence(execution_id)["fingerprint"] == evidence["fingerprint"]
 
 
-def test_execution_automatically_generates_and_opens_certificate(
+def test_execution_generates_certificate_and_opens_replay_on_request(
     tmp_path,
     monkeypatch,
 ):
@@ -199,6 +199,7 @@ def test_execution_automatically_generates_and_opens_certificate(
         default_timeout=30,
     )
     app.session_state["navigation"] = "Execuções"
+    app.session_state["execution_project_id"] = project.id
     monkeypatch.setattr("core.evidence_service.EVIDENCE_DIR", tmp_path / "evidence")
 
     with patch(
@@ -247,10 +248,15 @@ def test_execution_automatically_generates_and_opens_certificate(
         },
     ):
         app.run()
+        assert next(button for button in app.button if button.label == "Executar análise").disabled
+        app.checkbox[0].check().run()
         execution_button = next(
-            button for button in app.button if button.label == "Executar ETL"
+            button for button in app.button if button.label == "Executar análise"
         )
         execution_button.click().run()
+        assert app.session_state["navigation"] == "Execuções"
+        assert app.session_state["output_result"]["valid"]
+        next(button for button in app.button if button.label == "Ver certificado e histórico desta execução").click().run()
 
     assert not app.exception, [str(error) for error in app.exception]
     assert app.session_state["navigation"] == "Execution Replay"

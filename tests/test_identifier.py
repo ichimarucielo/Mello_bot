@@ -3,6 +3,18 @@ from pathlib import Path
 import pandas as pd
 
 from core.identifier import Identifier
+from core.manifest_loader import load_manifest
+
+
+def test_identify_legacy_zsd008_header_with_full_confidence(tmp_path):
+    definition = next(item for item in load_manifest("ia_quarteto").required_files if item.id == "zsd008")
+    columns = ["Fatura Billing" if name == "Fatura SAP" else name for name in definition.required_columns]
+    path = tmp_path / "anexo.xlsx"
+    pd.DataFrame(columns=columns).to_excel(path, index=False)
+    result = Identifier.identify(path)["best_match"]
+    assert result["project_id"] == "ia_quarteto"
+    assert result["file_id"] == "zsd008"
+    assert result["confidence"] == 100.0
 
 
 def test_identify_matches_file_definition(tmp_path: Path):

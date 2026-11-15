@@ -38,10 +38,14 @@ class Identifier:
                 if not required_columns:
                     continue
 
+                candidate_columns = {
+                    normalize_column(column) for column in
+                    Validator._canonical_columns(file_columns, file_definition)
+                }
                 matched_columns = sum(
                     1
                     for column in required_columns
-                    if column in file_columns
+                    if column in candidate_columns
                 )
 
                 confidence = round(

@@ -31,6 +31,16 @@ def test_identifies_three_roles_by_columns_with_arbitrary_names(request_files):
     assert Path(result["zsd008"]).name.endswith("_2.xlsx")
 
 
+def test_identifies_zsd008_with_legacy_invoice_header(request_files):
+    project, folder = request_files
+    source = next(path for path in folder.glob("*.xlsx") if path.name.endswith("_2.xlsx"))
+    frame = pd.read_excel(source).rename(columns={"Fatura SAP": "Fatura Billing"})
+    frame.to_excel(source, index=False)
+    result = resolve_inputs(project, folder)
+    assert Path(result["zsd008"]) == source
+    assert "Fatura Billing" in pd.read_excel(source, nrows=0).columns
+
+
 def test_rejects_two_files_for_same_role(request_files):
     project, folder = request_files
     source = next(folder.glob("*.csv"))

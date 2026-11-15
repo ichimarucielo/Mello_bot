@@ -44,7 +44,7 @@ def test_empty_catalog_execution_screen_has_a_useful_message():
     app = AppTest.from_string("from frontend.screens.executions import render_executions_page\nrender_executions_page({})")
     app.run()
     assert not app.exception
-    assert "Nenhum projeto" in app.info[0].value
+    assert "Nenhuma automação" in app.info[0].value
 
 
 def manifest(pattern, sources=1, outputs=None):

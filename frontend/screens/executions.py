@@ -295,339 +295,205 @@ def render_uploaded_file_profiles(
 
 
 def render_executions_page(projects):
-    render_page_header(
-        "Execução assistida",
-        "Validar e executar",
-        "Envie os arquivos de entrada, confira as validações e acompanhe o resultado.",
-    )
-    if not projects:
-        st.info("Nenhum projeto cadastrado. Abra Administração para criar ou importar um contrato.")
-        return
+    from frontend.copilot import (assistant_reply, execution_plan, input_signature,
+                                  reconciliation_facts, result_message, sync_input_context,
+                                  validation_message, workbook_preview)
 
+    st.markdown('<div class="cp-kicker">Copiloto financeiro</div>', unsafe_allow_html=True)
+    st.title("Vamos conferir seus documentos.")
+    st.caption("Anexe as fontes, revise o plano e acompanhe cada entrega na mesma conversa.")
+    if not projects:
+        st.info("Nenhuma automação cadastrada. Abra o Studio para preparar a primeira.")
+        return
     if st.session_state.get("execution_project_id") not in projects:
         st.session_state.pop("execution_project_id", None)
-
-    selected_project_id = st.selectbox(
-        "Selecione um ETL",
-        options=list(projects.keys()),
-        format_func=lambda x: projects[x].name,
-        key="execution_project_id",
-    )
-    if selected_project_id is None:
-        st.error("Selecione um projeto para continuar.")
+    selected_id = st.selectbox("Automação para esta conversa", options=list(projects), index=None,
+                               format_func=lambda key: projects[key].name,
+                               placeholder="Escolha uma automação do catálogo…", key="execution_project_id")
+    if selected_id is None:
+        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+            st.write("Escolha a automação que vamos usar. Depois eu mostro os documentos necessários e o plano para você revisar.")
         return
+    project = projects[selected_id]
+    st.markdown(f'<div class="cp-context">{escape(project.name)} · conversa orientada pelo contrato</div>', unsafe_allow_html=True)
+    request = st.session_state.get("copilot_request")
+    if request:
+        with st.chat_message("user"):
+            st.write(request)
+    with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+        names = ", ".join(item.display_name for item in project.required_files)
+        st.write(f"Vamos trabalhar com {project.name}. Preciso de {names}. Vou conferir os cabeçalhos antes de liberar o processamento.")
 
-    project = projects[selected_project_id]
-
-    st.subheader(project.name, divider="blue")
-    st.caption(project.description)
-
-    st.divider()
-
-    # =============================================================================
-    # UPLOADS
-    # =============================================================================
-
-    st.subheader(
-        "Arquivos obrigatórios"
-    )
-
+    st.markdown('<div class="cp-section">01 · Documentos da conversa</div>', unsafe_allow_html=True)
     uploaded_files = {}
-
-    for file_definition in project.required_files:
-
-        uploaded_files[
-            file_definition.id
-        ] = st.file_uploader(
-            label=file_definition.display_name,
-            type=file_definition.accepted_extensions,
-            key=file_definition.id,
-        )
-
-    st.divider()
-
-    all_files_uploaded = all(
-        uploaded_files.values()
-    )
-
-    validation_results = []
-    all_files_valid = False
+    columns = st.columns(max(1, min(3, len(project.required_files))))
+    for index, definition in enumerate(project.required_files):
+        with columns[index % len(columns)], st.container(border=True):
+            st.markdown(f":material/description: **{definition.display_name}**")
+            st.caption(" / ".join(extension.upper() for extension in definition.accepted_extensions))
+            file = st.file_uploader(f"Anexar {definition.display_name}", type=definition.accepted_extensions,
+                                    key=f"copilot_upload_{selected_id}_{definition.id}")
+            uploaded_files[definition.id] = file
+            if file:
+                st.markdown(f'<div class="cp-file"><div class="cp-file-name">{escape(file.name)}</div>'
+                            f'<div class="cp-file-meta">{len(file.getvalue()) / 1024:.1f} KB · recebido nesta conversa</div></div>',
+                            unsafe_allow_html=True)
+    signature = input_signature(selected_id, uploaded_files)
+    sync_input_context(st.session_state, signature)
+    all_uploaded = all(uploaded_files.values())
+    validations, valid = [], False
     validation_completed_at = None
-
-    # =============================================================================
-    # VALIDATION
-    # =============================================================================
-
-    if not all_files_uploaded:
-
-        st.warning(
-            "Envie todos os arquivos obrigatórios."
-        )
-
-    else:
-
-        validation_results, all_files_valid = validate_uploaded_files(
-            project_id=selected_project_id,
-            project=project,
-            uploaded_files=uploaded_files,
-        )
+    if all_uploaded:
+        validations, valid = validate_uploaded_files(selected_id, project, uploaded_files)
         validation_completed_at = datetime.now().astimezone().isoformat()
+    complete = bool(st.session_state.get("output_result", {}).get("valid"))
+    steps = [("1. Documentos", "done" if all_uploaded else "active"),
+             ("2. Validação", "done" if valid else "active" if all_uploaded else ""),
+             ("3. Plano e execução", "done" if complete else "active" if valid else ""),
+             ("4. Resultados", "done" if complete else "")]
+    st.markdown('<div class="cp-steps">' + ''.join(f'<span class="cp-step {status}">{label}</span>' for label, status in steps) + '</div>', unsafe_allow_html=True)
+    if not all_uploaded:
+        missing = [item.display_name for item in project.required_files if not uploaded_files[item.id]]
+        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+            st.write("Estou aguardando: " + ", ".join(missing) + ". Assim que os documentos chegarem, confiro o contrato.")
+    elif not valid:
+        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+            st.markdown("**Encontrei um ajuste antes de continuar.**")
+            for result in validations:
+                if not result.get("valid"):
+                    st.error(validation_message(result))
+                    if result.get("error"):
+                        with st.expander("Detalhe da leitura do arquivo"):
+                            st.text(result["error"])
+            st.caption("Use o campo de anexo acima para substituir o documento. A execução fica bloqueada até a validação passar.")
+    else:
+        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+            st.markdown("**Documentos recebidos e cabeçalhos validados.**")
+            for result in validations:
+                st.write(f":material/check_circle: {result.get('display_name', 'Documento')} · {result.get('score', 0)}% das colunas obrigatórias")
+            st.caption("Essa validação confere a estrutura. Regras de dados e conciliação são verificadas pelo motor ao executar.")
 
-        st.subheader("Validação")
-
-        for result in validation_results:
-
-            display_name = result.get(
-                "display_name",
-                "Arquivo",
-            )
-
-            score = result.get(
-                "score",
-                0,
-            )
-
-            if result.get(
-                "valid",
-                False,
-            ):
-
-                st.success(
-                    f"{result['display_name']} - Score: {result['score']}%"
-                )
-
-            else:
-
-                st.error(
-                    f"{display_name} - Score: {score}%"
-                )
-
-                missing_columns = result.get(
-                    "missing_columns",
-                    [],
-                )
-
-                if missing_columns:
-
-                    st.write(
-                        "Colunas ausentes:"
-                    )
-
-                    for column in missing_columns:
-
-                        st.write(
-                            f"â€¢ {column}"
-                        )
-
-        if all_files_valid:
-
-            st.success(
-                "Todos os arquivos foram validados."
-            )
-
-        else:
-
-            st.error(
-                "Existem erros de validação."
-            )
-
-    file_profiles = render_uploaded_file_profiles(
-        selected_project_id,
-        uploaded_files,
-    )
-
-    # =============================================================================
-    # EXECUÃ‡ÃƒO
-    # =============================================================================
-
-    st.divider()
-
-    if st.button(
-        "Executar ETL",
-        disabled=not all_files_valid,
-        width="stretch",
-    ):
-        st.session_state.pop("execution_evidence", None)
-        st.session_state.pop("execution_quality", None)
-        st.session_state.pop("output_result", None)
-        st.session_state.pop("output_project_id", None)
+    with st.expander("Conhecer os documentos · linhas, colunas e qualidade", expanded=False):
+        file_profiles = render_uploaded_file_profiles(selected_id, uploaded_files)
+    st.markdown('<div class="cp-section">02 · Plano para revisar</div>', unsafe_allow_html=True)
+    with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+        st.markdown("**É isso que vou fazer com seus documentos.**")
+        for index, item in enumerate(execution_plan(project), 1):
+            st.write(f"{index}. {item}")
+        if selected_id == "ia_quarteto":
+            st.caption("O mês não é presumido pelo nome do arquivo. O resultado sinaliza o recorte recebido e as pendências de revisão.")
+        approved = st.checkbox("Revisei o plano e quero executar esta análise", disabled=not valid,
+                               key=f"approve_plan_{signature}")
+    execute = st.button("Executar análise", type="primary", icon=":material/play_arrow:",
+                        disabled=not (valid and approved), width="stretch")
+    if execute and valid and approved:
+        for key in ("execution_evidence", "execution_quality", "output_result", "copilot_facts", "execution_error"):
+            st.session_state.pop(key, None)
         execution_id = ExecutionLogger.create_execution_id()
-        execution_started_at = datetime.now()
+        started = datetime.now()
         execution_error = None
-        try:
-            with st.spinner(
-                "Executando ETL..."
-            ):
-                ExecutionService.execute(
-                    project_id=selected_project_id,
-                    uploaded_files=list(uploaded_files.values()),
-                    execution_id=execution_id,
-                )
+        with st.status("Processando os documentos…", expanded=True) as progress:
+            st.write("Contrato validado. Iniciando o motor da automação.")
+            try:
+                ExecutionService.execute(project_id=selected_id, uploaded_files=list(uploaded_files.values()), execution_id=execution_id)
+                st.write("O motor retornou. Conferindo os arquivos desta execução.")
+                output_result = Orchestrator.validate_outputs(project, execution_id)
+                if not output_result.get("valid"):
+                    raise ValueError("O motor terminou, mas há saídas esperadas ausentes.")
+                st.write(f"{len(output_result.get('found', []))} saída(s) conferida(s). Registrando as evidências.")
+            except Exception as error:
+                execution_error = error
+                logger.exception("Erro executando análise")
+                output_result = {"valid": False, "found": [], "missing": list(project.outputs)}
+                st.session_state["execution_error"] = str(error)
+                progress.update(label="A análise precisa de atenção", state="error", expanded=True)
+            st.session_state["output_result"] = output_result
+            st.session_state["output_project_id"] = selected_id
+            try:
+                evidence = create_execution_certificate(
+                    execution_id=execution_id, project_id=selected_id, project_name=project.name,
+                    uploaded_files=uploaded_files, file_profiles=file_profiles, validation_results=validations,
+                    output_result=output_result, started_at=started,
+                    validation_completed_at=validation_completed_at or started.astimezone().isoformat(),
+                    error_message=str(execution_error) if execution_error else None)
+                st.session_state["execution_evidence"] = evidence
+                st.session_state["execution_quality"] = evidence["quality"]
+                st.session_state["certificate_execution_id"] = execution_id
+                st.write("Certificado registrado. O histórico está disponível para consulta.")
+                if not execution_error:
+                    progress.update(label="Análise concluída · resultados disponíveis", state="complete", expanded=False)
+            except Exception:
+                logger.exception("Não foi possível emitir o certificado")
+                st.warning("Os resultados do processamento estão abaixo; o certificado não pôde ser registrado.")
+                progress.update(label="Processamento encerrado · certificado pendente", state="error", expanded=True)
 
-            output_result = Orchestrator.validate_outputs(project, execution_id)
-            st.success(
-                "ETL executado com sucesso!"
-            )
-        except Exception as error:
-            execution_error = error
-            logger.exception(
-                "Erro executando ETL"
-            )
-            st.error(
-                f"Erro ao executar ETL: {error}"
-            )
-            output_result = {
-                "valid": False,
-                "found": [],
-                "missing": list(project.outputs),
-            }
-
-        st.session_state["output_result"] = output_result
-        st.session_state["output_project_id"] = selected_project_id
-
-        try:
-            evidence = create_execution_certificate(
-                execution_id=execution_id,
-                project_id=selected_project_id,
-                project_name=project.name,
-                uploaded_files=uploaded_files,
-                file_profiles=file_profiles,
-                validation_results=validation_results,
-                output_result=output_result,
-                started_at=execution_started_at,
-                validation_completed_at=(
-                    validation_completed_at or execution_started_at.astimezone().isoformat()
-                ),
-                error_message=str(execution_error) if execution_error else None,
-            )
-            st.session_state["execution_evidence"] = evidence
-            st.session_state["execution_quality"] = evidence["quality"]
-            st.session_state["certificate_execution_id"] = execution_id
-            st.session_state["pending_navigation"] = "Execution Replay"
-            st.rerun()
-        except Exception as error:
-            logger.exception(
-                "A execução terminou, mas não foi possível emitir o certificado."
-            )
-            st.error(
-                "Não foi possível emitir o certificado desta execução: "
-                f"{error}"
-            )
-
-    # =============================================================================
-    # OUTPUTS
-    # =============================================================================
-
-    if (
-        "output_result"
-        in st.session_state
-    ):
-
-        if (
-            st.session_state.get(
-                "output_project_id"
-            )
-            == selected_project_id
-        ):
-
-            output_result = (
-                st.session_state[
-                    "output_result"
-                ]
-            )
-            execution_evidence = st.session_state.get("execution_evidence")
-            quality_report = (
-                execution_evidence.get("quality")
-                if execution_evidence
-                else st.session_state.get("execution_quality")
-            )
-
-            st.divider()
-
-            if quality_report:
-                render_quality_report(quality_report)
-
-            if execution_evidence:
-                with st.container(border=True):
-                    st.subheader(
-                        "Evidence Center",
-                        divider="blue",
-                    )
-                    st.caption(
-                        f"Execução {execution_evidence['execution_id']} · "
-                        f"SHA-256 de entradas e saídas · registro local"
-                    )
-                    st.caption("Execution fingerprint")
-                    st.code(execution_evidence["fingerprint"], language=None)
-                    evidence_json = json.dumps(
-                        execution_evidence,
-                        ensure_ascii=False,
-                        indent=2,
-                    )
-                    st.download_button(
-                        "Exportar evidências (JSON)",
-                        data=evidence_json,
-                        file_name=(
-                            f"evidencias_{execution_evidence['execution_id']}.json"
-                        ),
-                        mime="application/json",
-                        icon=":material/verified:",
-                        key=f"download_evidence_{execution_evidence['execution_id']}",
-                    )
-
-            found_files = output_result.get("found", [])
-            st.subheader("Arquivos gerados", divider="blue")
-            if found_files:
-                st.caption(
-                    f"{len(found_files)} arquivo(s) pronto(s) para baixar."
-                )
-
-            for file_info in found_files:
-
-                file_path = Path(
-                    file_info["path"]
-                )
-
-                if not file_path.exists():
-
-                    st.error(f"Arquivo não encontrado: {file_info['name']}")
-
-                    continue
-
-                try:
-                    file_data = file_path.read_bytes()
-                except OSError:
-                    logger.exception("Erro lendo arquivo %s", file_path)
-                    st.error(f"Erro ao ler {file_info['name']}")
-                    continue
-
-                with st.container(border=True):
-                    details, action = st.columns([3, 1])
-                    details.markdown(
-                        f":material/description: **{escape(file_info['name'])}**"
-                    )
-                    details.caption(
-                        f"{len(file_data) / 1024:.1f} KB · "
-                        "Arquivo validado e disponível"
-                    )
-                    action.download_button(
-                        "Baixar",
-                        data=file_data,
-                        file_name=file_info["name"],
-                        icon=":material/download:",
-                        key=f"download_{file_info['name']}",
-                        width="stretch",
-                    )
-
-            missing = output_result.get(
-                "missing",
-                [],
-            )
-
-            if missing:
-
-                st.error("Arquivos não encontrados:")
-
-                for file_name in missing:
-
-                    st.write(f"• {file_name}")
+    output_result = st.session_state.get("output_result")
+    if output_result and st.session_state.get("output_project_id") == selected_id:
+        st.markdown('<div class="cp-section">03 · O que encontrei</div>', unsafe_allow_html=True)
+        if "copilot_facts" not in st.session_state:
+            facts = {}
+            if selected_id == "ia_quarteto" and output_result.get("valid"):
+                for info in output_result.get("found", []):
+                    if info["name"] in {"Check_Faturamento.xlsx", "Report_Faturamento.xlsx"}:
+                        try:
+                            facts[info["name"]] = reconciliation_facts(Path(info["path"]).read_bytes())
+                        except Exception:
+                            logger.exception("Prévia dos indicadores indisponível")
+            st.session_state["copilot_facts"] = facts
+        facts = st.session_state["copilot_facts"]
+        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+            st.markdown(result_message(output_result, facts).replace("$", r"\$"))
+            if output_result.get("valid"):
+                st.caption("Processamento concluído não representa aceite do fechamento. Confira as diferenças e o recorte nas planilhas.")
+            elif st.session_state.get("execution_error"):
+                st.error("Não consegui concluir esta análise. Confira os dados e o diagnóstico abaixo antes de reenviar.")
+                with st.expander("Diagnóstico da execução", expanded=True):
+                    st.text(st.session_state["execution_error"])
+        for info in output_result.get("found", []):
+            path = Path(info["path"])
+            try:
+                content = path.read_bytes()
+            except OSError:
+                st.error(f"Não foi possível abrir {info['name']}. Consulte a execução no histórico.")
+                continue
+            with st.container(border=True):
+                details, action = st.columns([3, 1])
+                details.markdown(f":material/description: **{escape(info['name'])}**")
+                details.caption(f"{len(content) / 1024:.1f} KB · resultado desta execução")
+                action.download_button("Baixar", data=content, file_name=info["name"],
+                                       key=f"download_{info['name']}", icon=":material/download:", width="stretch")
+                if path.suffix.casefold() == ".xlsx":
+                    with st.expander("Conferir a planilha antes de baixar"):
+                        try:
+                            sheets, _ = workbook_preview(content)
+                            sheet = st.selectbox("Aba da planilha", sheets, key=f"preview_{signature}_{info['name']}")
+                            _, frame = workbook_preview(content, sheet)
+                            st.dataframe(frame, hide_index=True, width="stretch")
+                            st.caption("Prévia das primeiras 12 linhas e até 30 colunas. Baixe o arquivo para consultar todos os registros.")
+                        except Exception:
+                            st.info("A prévia não está disponível para este arquivo. O download continua disponível.")
+        evidence = st.session_state.get("execution_evidence")
+        if evidence:
+            if st.button("Ver certificado e histórico desta execução", icon=":material/verified:"):
+                st.session_state["certificate_execution_id"] = evidence["execution_id"]
+                st.session_state["pending_navigation"] = "Execution Replay"
+                st.rerun()
+            with st.expander("Qualidade e evidências da análise"):
+                render_quality_report(evidence["quality"])
+                st.caption(f"Execução {evidence['execution_id']}")
+                st.code(evidence["fingerprint"], language=None)
+                st.download_button("Baixar evidências (JSON)", json.dumps(evidence, ensure_ascii=False, indent=2),
+                                   file_name=f"evidencias_{evidence['execution_id']}.json", mime="application/json",
+                                   key=f"evidence_{evidence['execution_id']}")
+    st.markdown('<div class="cp-section">Continue a conversa</div>', unsafe_allow_html=True)
+    for message in st.session_state.get("copilot_messages", []):
+        with st.chat_message(message["role"], avatar=":material/auto_awesome:" if message["role"] == "assistant" else None):
+            st.markdown(message["content"].replace("$", r"\$"))
+    question = st.chat_input("Pergunte sobre os documentos, a validação ou o resultado…", key=f"execution_chat_{selected_id}")
+    if question:
+        reply = assistant_reply(question, project, validations, output_result, st.session_state.get("copilot_facts"))
+        messages = st.session_state.setdefault("copilot_messages", [])
+        messages.extend([{"role": "user", "content": question}, {"role": "assistant", "content": reply}])
+        st.session_state["copilot_messages"] = messages[-12:]
+        st.rerun()
+    st.caption("Orientações baseadas no contrato e nas evidências desta conversa. Os cálculos são executados pelo motor cadastrado.")

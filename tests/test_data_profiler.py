@@ -89,6 +89,7 @@ def test_execution_page_renders_automatic_local_profiling():
         default_timeout=30,
     )
     app.session_state["navigation"] = "Execuções"
+    app.session_state["execution_project_id"] = build_project().id
 
     with patch(
         "core.history_service.HistoryService.get_history",

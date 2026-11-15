@@ -147,12 +147,43 @@ def configure_page() -> None:
         [data-testid="stDataFrame"],[data-testid="stDataEditor"] { border:1px solid var(--va-border); border-radius:.9rem; overflow:hidden; }
         [data-testid="stFileUploader"] section { border-radius:.9rem; background:rgba(255,255,255,.72); }
         h2,h3 { color:var(--va-navy); letter-spacing:-.035em; }
+        .cp-welcome { text-align:center; padding:2.7rem 1rem 1.1rem; max-width:900px; margin:auto; }
+        .cp-orb { width:66px; height:66px; margin:0 auto 1.3rem; display:grid; place-items:center;
+            color:white; font-weight:850; font-size:1.35rem; border-radius:22px;
+            background:linear-gradient(135deg,#064ccb,#08b8dc); box-shadow:0 12px 36px #078dcc30; }
+        .cp-welcome h1 { font-size:clamp(2rem,4.7vw,3.9rem); line-height:1.12; letter-spacing:-.055em; margin:.7rem 0; }
+        .cp-welcome p { color:#61758b; font-size:1.08rem; line-height:1.6; margin:.6rem auto; max-width:640px; }
+        .cp-kicker { color:#0878bf; text-transform:uppercase; letter-spacing:.14em; font-weight:800; font-size:.7rem; }
+        .cp-section { margin:1.4rem 0 .8rem; color:#60788f; font-weight:750; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; }
+        .cp-context { display:flex; align-items:center; gap:.65rem; padding:.6rem .9rem; width:fit-content;
+            border:1px solid #cee5f5; border-radius:99px; background:#f0f8ff; color:#26618e; font-size:.78rem; margin:.6rem 0 1.1rem; }
+        .cp-context:before { content:''; width:7px; height:7px; border-radius:50%; background:#08a6b5; }
+        .cp-file { padding:.6rem 0 .3rem; }
+        .cp-file-name { color:#153c5c; font-weight:750; font-size:.9rem; overflow-wrap:anywhere; }
+        .cp-file-meta { color:#6a8094; font-size:.76rem; margin-top:.25rem; }
+        .cp-steps { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0 1.7rem; }
+        .cp-step { padding:.48rem .85rem; border-radius:99px; color:#7890a5; background:#edf2f7;
+            border:1px solid #e0e9f2; font-size:.75rem; font-weight:700; }
+        .cp-step.done { color:#087c6d; background:#e9f8f3; border-color:#beeadd; }
+        .cp-step.active { color:#0759c7; background:#edf5ff; border-color:#b9d6f4; }
+        [data-testid="stChatMessage"] { border:1px solid #e0eaf4; border-radius:1.1rem; background:#fff;
+            box-shadow:0 6px 24px #123e6a04; padding:1.1rem 1.2rem; margin:.8rem 0; }
+        [data-testid="stChatMessage"] p { line-height:1.65; }
+        [data-testid="stChatInput"] { border:1px solid #c9e0f4; border-radius:1rem; box-shadow:0 6px 24px #125db20d; }
+        [data-testid="stChatInput"] textarea { min-height:3.2rem; }
+        [data-testid="stFileUploader"] section { border:1px dashed #bbd4eb; padding:.8rem; }
+        [data-testid="stStatusWidget"] { border-radius:1rem; }
+        @media (prefers-reduced-motion: reduce) { * { transition:none!important; animation:none!important; } }
         @media (max-width: 700px) {
             [data-testid="stMainBlockContainer"] { padding-top:1.2rem; }
             .va-hero { padding:1.65rem 1.35rem; border-radius:1.2rem; }
             .va-hero h1 { font-size:2.55rem; }
             .va-cert-hero { padding:1.5rem 1.25rem; }
             .va-cert-status { position:relative; top:auto; right:auto; display:inline-flex; margin-top:.85rem; }
+            .cp-welcome { padding:1.5rem .25rem .8rem; }
+            .cp-steps { gap:.35rem; }
+            .cp-step { font-size:.68rem; padding:.4rem .6rem; }
+            [data-testid="stChatMessage"] { padding:.85rem; }
         }
         </style>
         """,

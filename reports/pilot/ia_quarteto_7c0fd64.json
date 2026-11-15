@@ -1,0 +1,97 @@
+{
+  "source_revision": "7c0fd64263db71d847b8e8787b3091a811af381c",
+  "status": "success",
+  "execution_id": "20261115_000702_f9995e56e16b40049fbd767061cdc6e4",
+  "publication_manifest": "C:\\Users\\felip\\ia_quarteto-\\data\\output\\20261115T030720_572333Z_f64a9695e847\\manifest.json",
+  "outputs": {
+    "Check_Faturamento.xlsx": {
+      "sha256": "ef4a4cfcee92145676a87d1580d9ec8c1081930dc44849d3442addae9e48b9d7",
+      "layout": "dados",
+      "sheets": {
+        "Insights": 20,
+        "SAP x Prefeitura": 8,
+        "Prefeitura - Notas emitidas": 2222,
+        "Prefeitura completo canceladas": 21,
+        "Notas emitidas - Razão": 2577,
+        "Estornadas - Razão": 26,
+        "Nota Débito": 20,
+        "BALANCETE": 16,
+        "Cancelamento NF": 21,
+        "Cancelamento NFs": 46,
+        "Prefeitura - Canceladas": 21,
+        "Reclassificações - Ok": 0,
+        "Resumo por Tipo": 7,
+        "Linhas SAP para Revisão": 1,
+        "Excecoes": 1,
+        "Divergencias_Valor": 0,
+        "RV_Sem_Prefeitura_Ativa": 24,
+        "FS10N Completo": 2690,
+        "FS10N Canceladas": 26,
+        "FS10N Sem Prefeitura": 86,
+        "Controle_Entradas": 32
+      },
+      "presentation_contract": "operational_data_v1"
+    },
+    "Report_Faturamento.xlsx": {
+      "sha256": "2d76cd0606a8581b7568a23cd9c7360e4dab7f9ceacced38f87b86ed92d68e9f",
+      "layout": "dados",
+      "sheets": {
+        "Insights": 23,
+        "Análise": 27,
+        "SAP x Prefeitura": 11,
+        "Notas Emitidas": 2577,
+        "ZSD008 Completo": 2601,
+        "ZSD008 Canceladas": 6,
+        "SAP_Sem_Prefeitura": 18,
+        "Setup": 37,
+        "Contratos Cielo": 17,
+        "BALANCETE": 16,
+        "Receita por Mês": 27,
+        "AntiFraude": 605,
+        "Resumo por Cliente": 1249,
+        "Produtos sem Mapeamento": 0,
+        "Nao_Conciliadas": 1,
+        "Divergencias_Valor": 0,
+        "Canceladas_SAP": 4,
+        "Cadastro_Divergente": 0,
+        "Controle_Entradas": 32
+      },
+      "presentation_contract": "operational_data_v1"
+    },
+    "Painel_Geral_Faturamento.xlsx": {
+      "sha256": "969dc169fc4e4d944cb9b7d75067114bf0b0f391e831ce93c22dd324803d9b5c",
+      "layout": "dados",
+      "sheets": {
+        "Insights": 13,
+        "Diagnósticos": 5,
+        "Conciliação por NF": 2222,
+        "Movimento por conta": 16,
+        "RV sem referência": 5,
+        "Prefeitura Canceladas": 21,
+        "FS10N Canceladas": 26,
+        "ZSD008 Canceladas": 6,
+        "FS10N Sem Prefeitura": 87,
+        "ZSD008 Sem Prefeitura": 18,
+        "Prioridades": 1,
+        "Controle das fontes": 32
+      },
+      "presentation_contract": "operational_data_v1"
+    }
+  },
+  "operational": {
+    "comparison_scope": "prefeitura_active_exact_nf_only",
+    "account_mapping": {
+      "path": "config\\platform_accounts.csv",
+      "sha256": "1c765ed978e9cfecac5c3c291c3de4f2da4818d2ad0369651d241f41de9fc9d8",
+      "rows": 33
+    },
+    "sap_document_rows": 2689,
+    "sap_review_rows": 1,
+    "cancellation_rule": "full_tokens_nf_rps_no_fiscal_approval"
+  },
+  "tests": {
+    "ia_quarteto": 72,
+    "mello_integration": 44
+  },
+  "business_approval": "pending"
+}
