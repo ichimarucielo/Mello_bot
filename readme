@@ -168,15 +168,18 @@ Credenciais não devem ser gravadas no código ou nos relatórios de teste.
 ## IA Quarteto / autofaturamento atualizado
 
 O catálogo `ia_quarteto` usa o pipeline operacional do projeto externo na revisão
-`7c0fd64263db71d847b8e8787b3091a811af381c`, com `--layout dados`.
+`9735ab8aa1e07c32cddf8c6aec1c8e9afcde6771`, com `--layout dados`.
 O checkout padrão deve estar em `../ia_quarteto-`, ao lado deste repositório;
 se estiver em outro caminho na máquina executora, ajuste `project_path` em
 `manifests/ia_quarteto.yaml`. O código de negócio continua no repositório externo.
 
 A primeira aba é `Insights`, seguida das seções financeiras e dados completos por
 finalidade. A conciliação e seus saldos consideram somente NFs ativas da Prefeitura.
-Canceladas e registros SAP sem Prefeitura permanecem em abas separadas, fora desses
-saldos. Apenas ZSD008, FS10N e Prefeitura alimentam o resultado; comparativo anterior
+No Check e no Painel Geral, FS10N canceladas e sem Prefeitura ficam na aba `estorno`.
+Referências FS10N zeradas, incluindo `Diversos 0`, e ZSD008 sem Prefeitura ficam em
+`substituição`, conforme a fonte de cada relatório. Linhas sem identificação
+documental ficam em revisão. Esses agrupamentos permanecem fora dos saldos
+conciliados. Apenas ZSD008, FS10N e Prefeitura alimentam o resultado; comparativo anterior
 e ajustes sem fonte ficam pendentes. Os modelos XLSX não são abertos na execução padrão.
 O IA Quarteto publica Check, Report, `Painel_Geral_Faturamento.xlsx` e `manifest.json` em uma pasta exclusiva
 por execução. O ValidaAI usa os caminhos devolvidos por `main(argv)` pelo protocolo
@@ -200,9 +203,25 @@ que o Power Automate possa encaminhar exatamente os arquivos daquela solicitaç�
 sem substituí-la pela publicação mais recente do projeto.
 
 O comando do Desktop permanece o mesmo. Atualize os dois checkouts antes de executar.
+O Mello não baixa o código do IA Quarteto durante o processamento. Na instalação
+padrão da máquina do serviço, atualize as duas pastas:
+
+```powershell
+git -C C:\dev\ia_quarteto- switch main
+git -C C:\dev\ia_quarteto- pull --ff-only origin main
+git -C C:\dev\mello_bot switch feature/upload-inteligente
+git -C C:\dev\mello_bot pull --ff-only origin feature/upload-inteligente
+```
+
+Se o Git informar alterações locais, guarde-as antes de atualizar e revise o que
+precisa reaplicar. Configurações locais de `project_path` devem corresponder à pasta
+real que contém `main.py`. Gere uma nova execução para obter os novos nomes das abas;
+arquivos de execuções anteriores permanecem como evidência histórica.
+
 Competência e critério de data não são presumidos; sem configuração explícita desses
 argumentos no contrato, o IA Quarteto registra período não validado e aceite de negócio
 pendente. Veja [a validação desta integração](reports/INTEGRACAO_IA_QUARTETO.md).
+Agrupamentos atualizados: [estorno e substituição](reports/ATUALIZACAO_ESTORNOS.md).
 
 ## Executar anexos de uma solicitação externa
 
