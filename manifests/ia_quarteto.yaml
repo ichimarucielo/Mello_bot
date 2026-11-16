@@ -1,6 +1,6 @@
 id: ia_quarteto
 
-name: Faturamento - Check e Report
+name: SAP × Prefeitura
 
 category: faturamento
 
@@ -8,6 +8,8 @@ description: >
   Conciliação de NFs ativas Prefeitura x SAP FS10N x SAP ZSD008, com Check, Report
   e Painel Geral. Insights e abas operacionais completas, com canceladas e registros
   sem Prefeitura separados dos saldos conciliados. Publicação auditável por execução.
+  FS10N canceladas e sem Prefeitura reunidas em estorno; referências zeradas
+  e ZSD008 sem Prefeitura em substituição.
   Geração técnica não representa aprovação do fechamento.
 
 project_path: ../ia_quarteto
@@ -16,7 +18,7 @@ project_origin: existing
 result_protocol: python_return_paths_v1
 output_folder: data/output
 source_repository: https://github.com/ichimarucielo/ia_quarteto-
-source_revision: 7c0fd64263db71d847b8e8787b3091a811af381c
+source_revision: 9735ab8aa1e07c32cddf8c6aec1c8e9afcde6771
 
 entrypoint:
   script: main.py
