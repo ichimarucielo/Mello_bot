@@ -75,6 +75,19 @@ def test_guidance_explains_exact_validation_failure_without_inventing_results():
                                                        [{"valid": True}], {"valid": False})
 
 
+def test_catalog_has_only_the_complete_sap_prefeitura_automation():
+    from core.registry import load_projects
+
+    projects = load_projects()
+    sap_prefeitura = [project for project in projects.values()
+                     if "prefeitura" in project.name.casefold()]
+    assert [project.id for project in sap_prefeitura] == ["ia_quarteto"]
+    project = sap_prefeitura[0]
+    assert {source.id for source in project.required_files} == {"prefeitura", "fs10n", "zsd008"}
+    assert project.outputs == ["Check_Faturamento.xlsx", "Report_Faturamento.xlsx",
+                               "Painel_Geral_Faturamento.xlsx"]
+
+
 def test_home_shortcut_opens_correct_automation_without_executing():
     project = load_manifest("ia_quarteto")
     app = AppTest.from_file(Path(__file__).resolve().parents[1]/"frontend/app.py", default_timeout=30)
