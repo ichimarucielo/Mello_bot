@@ -147,7 +147,7 @@ async def upload_execution_files(
     files: Annotated[
         list[UploadFile],
         File(description="Arquivos de entrada da execução"),
-    ] = ...,
+    ],
 ):
     if HistoryService.get_execution(execution_id) is None:
         raise HTTPException(status_code=404, detail="Execução não encontrada")
@@ -471,7 +471,7 @@ async def run_project(
     files: Annotated[
         list[UploadFile],
         File(description="Arquivos do projeto a serem processados"),
-    ] = ...,
+    ],
 ):
     try:
         staged = [StagedUpload(name=file.filename or "arquivo", content=await file.read()) for file in files]
@@ -492,7 +492,7 @@ async def test_upload(
     files: Annotated[
         list[UploadFile],
         File(description="Arquivos de teste"),
-    ] = ...,
+    ],
 ):
 
     return {

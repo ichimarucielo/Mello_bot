@@ -21,6 +21,19 @@ class ProjectStub:
     id = "demo"
 
 
+def test_openapi_serializes_required_file_uploads():
+    import json
+    from api.app import app
+
+    schema = app.openapi()
+    json.dumps(schema)
+    for path in ("/executions/{execution_id}/files", "/projects/{project_id}/run", "/test-upload"):
+        body = schema["paths"][path]["post"]["requestBody"]
+        assert body["required"] is True
+        reference = body["content"]["multipart/form-data"]["schema"]["$ref"].split("/")[-1]
+        assert "files" in schema["components"]["schemas"][reference]["required"]
+
+
 def test_execution_api_creates_uploads_and_exposes_history(tmp_path, monkeypatch):
     repository = SQLiteExecutionRepository(tmp_path / "mello.db")
     ExecutionLogger.set_repository(repository)
