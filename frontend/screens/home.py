@@ -26,7 +26,7 @@ def render_home_page(history, projects):
             st.caption("Encontre uma automação no catálogo ou leve uma nova ideia ao Studio.")
         shortcuts = st.columns(3)
         if shortcuts[0].button("Conciliar SAP × Prefeitura", icon=":material/compare_arrows:", width="stretch"):
-            preferred = next((key for key in ("ia_quarteto", "sap_prefeitura_piloto") if key in projects), None)
+            preferred = "ia_quarteto" if "ia_quarteto" in projects else None
             _open_project(preferred, "Quero conciliar os documentos do SAP e da Prefeitura.")
         if shortcuts[1].button("Analisar documentos", icon=":material/attach_file:", width="stretch"):
             _open_project(request="Quais documentos preciso enviar?")
