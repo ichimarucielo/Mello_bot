@@ -1,0 +1,40 @@
+id: antifraude_etl
+name: Preparação Base Antifraude
+category: financeiro
+description: >-
+  Processa uma planilha de faturamento antifraude, separa linhas para revisão
+  e gera as bases tratada e final sem substituir arquivos do projeto de origem.
+project_path: 'C:\dev\antifraude_etl'
+contract_version: 1
+runtime: external
+project_origin: existing
+python_executable: null
+timeout_seconds: 1800
+entrypoint:
+  script: src/main.py
+  arguments:
+    - --output-root
+    - data/output
+required_files:
+  - id: base_antifraude
+    display_name: Base mensal antifraude
+    accepted_extensions:
+      - xlsx
+    critical_columns: []
+    required_columns:
+      - Invoice Number
+      - Child
+      - MID
+      - Product Description
+      - Total Amount Due
+    cli_argument: --input-file
+    dtypes: {}
+    read_options: {}
+outputs:
+  - antifraude_trabalho.xlsx
+  - antifraude_vf.xlsx
+tags:
+  - antifraude
+  - faturamento
+result_protocol: python_return_paths_v1
+output_folder: data/output

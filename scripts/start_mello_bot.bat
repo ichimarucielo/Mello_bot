@@ -10,4 +10,4 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 call ".venv\Scripts\activate.bat"
-python -m streamlit run frontend\app.py
+python -m streamlit run frontend\app.py --server.address 127.0.0.1 --server.port 8502 --server.headless true

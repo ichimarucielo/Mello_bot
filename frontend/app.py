@@ -1,20 +1,15 @@
-import logging
-
 import streamlit as st
 
+from frontend.auth import require_proxy_login
+from frontend.theme import configure_page
 
+configure_page()
+current_user = require_proxy_login()
 
-# =============================================================================
-# IMPORTS
-# =============================================================================
-
+# Load application services and screens only after the identity gate passes.
 from core.orchestrator import Orchestrator
 
-
-logger = logging.getLogger(__name__)
-
 from frontend.common import load_history, load_automation_requests
-from frontend.theme import configure_page
 from frontend.screens.home import render_home_page
 from frontend.screens.designer import render_mello_ai_page
 from frontend.screens.history import render_history_page
@@ -25,8 +20,6 @@ from frontend.screens.admin import render_admin_page
 from frontend.screens.health import render_health_center_page, render_health_page
 from frontend.screens.executions import render_executions_page
 from frontend.screens.certificates import render_execution_replay_page
-
-configure_page()
 
 pending_navigation = st.session_state.pop("pending_navigation", None)
 if pending_navigation == "Certificados":
@@ -83,6 +76,7 @@ with st.sidebar:
     )
     st.markdown("---")
     st.markdown('<div class="va-sidebar-foot">PLATAFORMA DE INTELIGÊNCIA</div>', unsafe_allow_html=True)
+    st.caption(f"Sessão: {current_user} · Feche o navegador para sair.")
 
 history = load_history()
 

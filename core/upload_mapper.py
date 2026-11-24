@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import uuid4
 
 from core.file_manager import FileManager
 from core.identifier import Identifier
@@ -17,8 +18,9 @@ class UploadMapper:
     ) -> dict:
 
         mapped_files = {}
+        upload_token = uuid4().hex
 
-        for uploaded_file in uploaded_files:
+        for index, uploaded_file in enumerate(uploaded_files):
 
             file_name = getattr(
                 uploaded_file,
@@ -63,25 +65,28 @@ class UploadMapper:
             temp_path = (
                 FileManager.save_uploaded_file(
                     project_id=project_id,
-                    file_id=f"temp_{Path(file_name).stem}",
+                    file_id=f"temp_{upload_token}_{index}",
                     file_name=file_name,
                     content=content,
                 )
             )
 
-            if project is not None and (project.project_origin == "existing" or project.runtime == "declarative"):
-                candidates = [item for item in project.required_files
-                              if Path(file_name).suffix.lower().lstrip(".") in item.accepted_extensions
-                              and {normalize_column(name) for name in item.required_columns} <=
-                              {normalize_column(name) for name in Validator.get_columns(temp_path, item)}]
-                named = [item for item in candidates if Path(file_name).stem.lower() == item.id.lower()]
-                candidates = named or candidates
-                if len(candidates) != 1:
-                    raise ValueError("Arquivo não corresponde a uma entrada única deste projeto. Revise colunas ou use o ID da entrada como nome do arquivo.")
-                selected = candidates[0]
-                identification = {"best_match": {"project_id": project_id, "file_id": selected.id, "confidence": 100}, "candidates": []}
-            else:
-                identification = Identifier.identify(temp_path)
+            try:
+                if project is not None and (project.project_origin == "existing" or project.runtime == "declarative"):
+                    candidates = [item for item in project.required_files
+                                  if Path(file_name).suffix.lower().lstrip(".") in item.accepted_extensions
+                                  and {normalize_column(name) for name in item.required_columns} <=
+                                  {normalize_column(name) for name in Validator.get_columns(temp_path, item)}]
+                    named = [item for item in candidates if Path(file_name).stem.lower() == item.id.lower()]
+                    candidates = named or candidates
+                    if len(candidates) != 1:
+                        raise ValueError("Arquivo não corresponde a uma entrada única deste projeto. Revise colunas ou use o ID da entrada como nome do arquivo.")
+                    selected = candidates[0]
+                    identification = {"best_match": {"project_id": project_id, "file_id": selected.id, "confidence": 100}, "candidates": []}
+                else:
+                    identification = Identifier.identify(temp_path)
+            finally:
+                temp_path.unlink(missing_ok=True)
 
             best_match = (
                 identification[
@@ -102,7 +107,7 @@ class UploadMapper:
 
             saved_path = FileManager.save_uploaded_file(
                 project_id=project_id,
-                file_id=file_id,
+                file_id=f"{upload_token}_{file_id}",
                 file_name=file_name,
                 content=content,
             )
@@ -113,6 +118,7 @@ class UploadMapper:
                 "file_name": file_name,
                 "identification": identification,
                 "path": str(saved_path),
+                "execution_scoped": True,
             }
 
         return mapped_files

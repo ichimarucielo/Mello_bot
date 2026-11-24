@@ -1,4 +1,7 @@
+from ipaddress import ip_address
+
 from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import Request
 from api.schemas import (
     CreateExecutionRequest,
     CreateExecutionResponse,
@@ -22,7 +25,7 @@ from core.orchestrator import Orchestrator
 from fastapi import File, HTTPException
 from fastapi import UploadFile
 from typing import Annotated
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.concurrency import run_in_threadpool
 from core.history_service import HistoryService
 from core.health_service import HealthService
@@ -37,6 +40,32 @@ app = FastAPI(
     title="MELLO BOT API",
     version="1.0.0",
 )
+
+
+@app.middleware("http")
+async def restrict_api_to_local_clients(request: Request, call_next):
+    client = request.client
+    if client is None:
+        return JSONResponse(
+            status_code=403,
+            content={"detail": "A API aceita somente conexões locais."},
+        )
+
+    if client.host == "testclient":
+        return await call_next(request)
+
+    try:
+        is_loopback = ip_address(client.host).is_loopback
+    except ValueError:
+        is_loopback = False
+
+    if not is_loopback:
+        return JSONResponse(
+            status_code=403,
+            content={"detail": "A API aceita somente conexões locais."},
+        )
+
+    return await call_next(request)
 
 
 @app.post("/projects/external/inspect")

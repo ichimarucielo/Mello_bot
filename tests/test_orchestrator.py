@@ -14,7 +14,7 @@ def test_list_projects_returns_loaded_manifests():
     projects = Orchestrator.list_projects()
 
     assert {
-        "antifraude",
+        "antifraude_etl",
         "ia_quarteto",
     }.issubset({project.id for project in projects})
 

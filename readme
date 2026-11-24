@@ -137,14 +137,55 @@ python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 Em outro terminal, com o mesmo ambiente:
 
 ```powershell
-python -m streamlit run frontend/app.py
+python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8502 --server.headless true
 ```
 
-No Windows, os atalhos existentes continuam disponíveis:
-`scripts/setup_windows.bat`, `scripts/start_mello_bot_api.bat` e
-`scripts/start_mello_bot.bat`. Os nomes desses scripts e a variável
+No Windows, `scripts\start_mello_bot_pilot.bat` inicia os componentes do piloto
+que ainda não estiverem escutando, evitando abrir instâncias duplicadas. Os
+atalhos individuais continuam disponíveis:
+`scripts\setup_windows.bat`, `scripts\start_mello_bot_api.bat` e
+`scripts\start_mello_bot.bat`. Os nomes desses scripts e a variável
 `MELLO_BOT_API_URL` são mantidos por compatibilidade; ela configura o endereço da API.
 A documentação HTTP fica em `/docs`.
+
+### Piloto interno com contas locais e HTTPS
+
+O piloto usa contas individuais do Caddy Basic Auth, com hashes Argon2id, e
+HTTPS emitido por uma CA privada local. O Caddy faz o proxy para Streamlit;
+Streamlit e API devem escutar somente em `127.0.0.1`. A API também rejeita
+clientes remotos no middleware. Isso não autentica contra Microsoft 365 e não
+deve ser descrito como SSO Cielo.
+
+O Caddy fica vinculado somente ao IP VPN atual do host. No piloto atual, use
+`https://10.180.185.176:8443`; esse IP pode mudar ao reconectar a VPN. O DNS
+interno também anuncia `::1`, por isso o IP VPN evita depender do registro IPv6
+incorreto. A API e o Streamlit ficam em loopback e não devem ser acessados
+diretamente pela rede.
+
+Para validar o HTTPS em cada computador piloto, distribua somente o certificado
+público `mello-pilot-root.crt` e confirme seu hash SHA-256 por um canal separado.
+Importe-o no repositório do usuário atual com
+`certutil -user -addstore Root mello-pilot-root.crt`. Nunca distribua `root.key`.
+As cinco contas e suas senhas iniciais ficam em
+`%LOCALAPPDATA%\\MelloBot\\security\\pilot-credentials.txt`; atribua uma conta
+por pessoa e compartilhe a senha em canal privado. O Caddy guarda apenas hashes
+Argon2id na configuração local. Isso não autentica contra Microsoft 365.
+
+**Acesso remoto ainda bloqueado por política:** neste host, o Firewall do
+Windows usa `BlockInbound`, as regras locais são geridas por GPO e não há uma
+exceção ativa identificada para TCP 8443. Portanto, o serviço foi validado neste
+host, mas colegas não poderão conectar até existir uma regra de entrada aprovada
+para a VPN. Não contorne essa política com túneis ou exposição pública.
+
+O Caddy mantém logs locais de IP, usuário autenticado, caminho e status HTTP,
+sem guardar corpos de requisição nem credenciais; a rotação está configurada
+para 90 dias. Configuração, credenciais e logs ficam fora do repositório, sob
+permissões NTFS locais.
+
+Esta configuração reduz a exposição técnica do piloto; não constitui certificação
+de conformidade com a LGPD. A finalidade, base legal, pessoas autorizadas,
+retenção de dados de negócio e canal de atendimento ao titular ainda precisam
+ser definidos pelo controlador dos dados.
 
 | Perfil | Arquivo | Uso |
 | --- | --- | --- |
@@ -334,7 +375,8 @@ não fazem parte do repositório. Para identificar uma entrada pelo catálogo:
 
 ## Limites atuais
 
-- Operação local, sem autenticação corporativa ou autorização por papel.
+- O login local do piloto não verifica identidade corporativa nem grupo Entra ID.
+- Logs e histórico ficam locais e dependem das permissões NTFS do usuário do serviço.
 - `BackgroundTasks` e pool de threads não substituem uma fila persistente com workers.
 - Pandas trabalha em memória; capacidade depende do volume e das junções.
 - Publicação de vários arquivos não constitui uma transação única.

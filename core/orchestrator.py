@@ -17,6 +17,7 @@ from core.project_scaffolder import ProjectScaffolder
 from core.health_service import HealthService
 from core.storage_provider import get_storage_provider
 from datetime import datetime
+from uuid import uuid4
 
 
 
@@ -151,6 +152,7 @@ class Orchestrator:
                 all_valid = False
                 continue
 
+            saved_file = None
             try:
                 file_name = getattr(
                     uploaded_file,
@@ -173,7 +175,7 @@ class Orchestrator:
 
                 saved_file = FileManager.save_uploaded_file(
                     project_id=project_id,
-                    file_id=file_id,
+                    file_id=f"{file_id}_{uuid4().hex}",
                     file_name=file_name,
                     content=content,
                 )
@@ -211,6 +213,16 @@ class Orchestrator:
                 })
                 all_valid = False
 
+            finally:
+                if saved_file is not None:
+                    try:
+                        saved_file.unlink(missing_ok=True)
+                    except OSError:
+                        logger.exception(
+                            "Não foi possível remover o arquivo temporário de validação %s",
+                            saved_file,
+                        )
+
         return validation_results, all_valid
 
     @staticmethod
@@ -239,17 +251,35 @@ class Orchestrator:
             project=project,
         )
 
-        project_files = cls.build_project_files(
-            project_id=project_id,
-            project=project,
-        )
-        if project.project_origin == "existing" or project.runtime == "declarative":
-            missing = set(project_files) - set(mapped_files)
-            if missing:
-                raise ValueError(f"Arquivos obrigatórios não enviados: {', '.join(sorted(missing))}")
-            project_files = {key: item["path"] for key, item in mapped_files.items()}
+        try:
+            project_files = cls.build_project_files(
+                project_id=project_id,
+                project=project,
+            )
+            if project.project_origin == "existing" or project.runtime == "declarative":
+                missing = set(project_files) - set(mapped_files)
+                if missing:
+                    raise ValueError(f"Arquivos obrigatórios não enviados: {', '.join(sorted(missing))}")
+                project_files = {key: item["path"] for key, item in mapped_files.items()}
 
-        return cls.run_files(project_id, project_files, uploaded_files, list(mapped_files), execution_id)
+            return cls.run_files(
+                project_id,
+                project_files,
+                uploaded_files,
+                list(mapped_files),
+                execution_id,
+            )
+        finally:
+            for item in mapped_files.values():
+                if not item.get("execution_scoped"):
+                    continue
+                try:
+                    Path(item["path"]).unlink(missing_ok=True)
+                except OSError:
+                    logger.exception(
+                        "Não foi possível remover o upload temporário da execução %s",
+                        project_id,
+                    )
 
     @classmethod
     def run_files(cls, project_id, project_files, uploaded_files=(), mapped_files=None, execution_id=None):
