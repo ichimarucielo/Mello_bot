@@ -123,6 +123,7 @@ class Billing:
         env = {**os.environ, "QUARTETO_MAPPING": str(self.mapping), "QUARTETO_PRIVATE": "1",
                "PYTHONUTF8": "1", "TMP": str(work), "TEMP": str(work)}
         env.pop("PYTHONPATH", None)
+        env.pop("MELLO_PROXY_KEY", None)
         if validate:
             command = [self.python, self.script, *args, "--validar-json"]
         else:
