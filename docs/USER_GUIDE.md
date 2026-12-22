@@ -1,0 +1,8 @@
+# Guia do colaborador
+
+1. No piloto autorizado, abra a URL HTTPS fornecida pela TI pela VPN e autentique-se na sua conta individual. Confira seu usuário no topo. Na demonstração local use apenas os dados fictícios indicados no console.
+2. Em Auto Faturamento selecione IA Quarteto. Envie o CSV da Prefeitura separado por ponto e vírgula, FS10N e ZSD008 em XLSX, até 40 MiB por arquivo. O FS10N precisa de cabeçalho nas primeiras 20 linhas. Não renomeie outro formato para XLSX.
+3. Escolha o mês e a base de datas. Competência verifica Data Base NF, Data de lançamento e Data RPS. Emissão verifica Data NF, Data do documento e Data Emi NF. O motor rejeita datas inválidas ou fora do recorte da base escolhida. A validação não filtra silenciosamente o mês.
+4. Clique em Validar documentos. Confira os totais de linhas, os avisos e o período. Corrija erros na fonte e reenvie. Se as entradas estiverem corretas, confirme para entrar na fila. O mesmo envio retorna à execução já registrada. O registro indica reenvios evitados.
+5. Acompanhe as etapas ou reabra a execução em Meu histórico. Use o ID ao acionar o suporte. Confira diferenças, NFs com alerta, estornos e substituições. Baixe Check_Faturamento.xlsx, Report_Faturamento.xlsx, Painel_Geral_Faturamento.xlsx e manifest.json em pasta corporativa autorizada.
+6. Encaminhe divergências pelo procedimento interno. A geração mantém o aceite de negócio pendente. Encerre a sessão do navegador após o uso. A autenticação Basic pode reter credenciais até o encerramento de todas as janelas do perfil. Não compartilhe perfil ou dispositivo desbloqueado.
