@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% if job and job.state in ['recebido','validando','na fila','processando','verificando'] %}<meta http-equiv="refresh" content="4">{% endif %}
+<title>ValidaAI · Faturamento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142c40;font:16px/1.5 "Segoe UI",sans-serif}
+header{background:#102c43;color:white;padding:18px max(5%,(100% - 1100px)/2);display:flex;justify-content:space-between}
+main{max-width:1140px;margin:36px auto;padding:0 20px;display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:24px}
+article,aside{background:white;padding:26px;border:1px solid #dee5eb;border-radius:12px;overflow-wrap:anywhere;align-self:start}
+h1,h2{line-height:1.2;margin:0 0 16px}h2{font-size:20px;margin-top:24px}a{color:#04675d;text-underline-offset:3px}
+small{font-size:13px;color:#526778}label{display:block;margin:16px 0;font-weight:600}input,select,button{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #bbcbd7;border-radius:6px;font:inherit;background:white;color:inherit}
+button{cursor:pointer;background:#00675c;color:white;border:0;font-weight:600}button:hover{background:#08483f}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e1e8ea}
+.notice{padding:14px;background:#e4f4f0;border-left:4px solid #167464}.alert{background:#fff1d9;border-color:#c77805}
+aside a{display:block;border-top:1px solid #e1e8ea;padding:12px 0}details{margin:18px 0}summary{cursor:pointer}
+@media(max-width:800px){main{display:block}aside{margin-top:20px}article{padding:16px}td,th{padding:4px}}
+</style>
+<header><strong>ValidaAI &nbsp; / &nbsp; Revenue Assurance</strong><span>{{ user }}</span></header>
+<main><article>
+{% if not job %}
+<h1>Auto Faturamento</h1>
+<p>Confira os extratos antes de gerar o Check, o Report e o Painel Geral.</p>
+{% if error %}<p role="alert" class="notice alert">{{ error }}</p>{% endif %}
+<form action="/jobs" method="post" enctype="multipart/form-data">
+<label>Automação<select name="project"><option value="ia_quarteto">Auto Faturamento · IA Quarteto</option></select></label>
+{% for key,name in files.items() %}
+<label>{{ 'Prefeitura' if key=='prefeitura' else 'SAP '+key.upper() }} · {{ name.split('.')[-1].upper() }}
+<input type="file" name="{{ key }}" accept=".{{ name.split('.')[-1] }}" required></label>
+{% endfor %}
+<small>Até 40 MiB por arquivo. Use CSV separado por ponto e vírgula para a Prefeitura.</small>
+<label>Mês de referência<input type="month" name="month" required></label>
+<label>Validar datas por<select name="basis"><option value="competencia">Competência</option><option value="emissao">Emissão</option></select></label>
+<button>Validar documentos</button></form>
+{% else %}
+<h1>Auto Faturamento · {{ job.params.month }}</h1>
+<small>{{ job.id }} · {{ 'Emissão' if job.params.basis == 'emissao' else 'Competência' }} · Layout de dados</small>
+<p class="notice {% if job.error %}alert{% endif %}"><strong>{{ job.state|capitalize }}</strong> {{ job.error or '' }}</p>
+{% if job.controls %}
+<details {% if not job.result %}open{% endif %}><summary>Verificações das entradas</summary>
+<table><tr><th>Fonte</th><th>Controle</th><th>Resultado</th></tr>
+{% for row in job.controls if row.Resultado == 'AVISO' or row['Verificação'] == 'Linhas' %}
+<tr><td>{{ row.Fonte }}</td><td>{{ row['Verificação'] }}</td><td>{{ row.Resultado }} · {{ row.Detalhe }}</td></tr>
+{% endfor %}</table></details>
+{% endif %}
+{% if job.state=='aguardando confirmação' %}
+<form method="post" action="/jobs/{{ job.id }}/confirm"><button>Confirmar parâmetros e executar</button></form>
+{% endif %}
+{% if job.result %}
+<h2>Resumo da conciliação</h2><table>
+{% for label,count,value in job.result.metrics %}<tr><td>{{ label }}</td><td><b>{{ count if count is not none else 'R$ '+('%.2f'|format(value)|replace('.',',')) }}</b></td></tr>{% endfor %}
+</table><h2>Arquivos desta execução</h2>
+{% for name in job.result.hashes %}<p><a href="/jobs/{{ job.id }}/files/{{ name }}">{{ name }}</a></p>{% endfor %}
+{% endif %}
+<h2>Registro de eventos · UTC</h2>
+{% for event in job.events %}<div><small>{{ event.at }}</small> {{ event.action }}</div>{% endfor %}
+{% endif %}
+<p><small>Geração técnica. O aceite contábil e fiscal depende da revisão de Revenue Assurance.</small></p>
+</article><aside><a href="/">Nova validação</a><h2>Meu histórico</h2>
+{% for row in history %}<a href="/jobs/{{ row.id }}">{{ row.state|capitalize }} · {{ row.id[:8] }}<br><small>{{ row.created }}</small></a>
+{% else %}<small>Você ainda não enviou documentos.</small>{% endfor %}</aside></main></html>
