@@ -1,0 +1,2 @@
+-r requirements-api.txt
+jinja2==3.1.6

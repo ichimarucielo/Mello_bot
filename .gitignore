@@ -33,3 +33,24 @@ outputs/
 # Windows
 Thumbs.db
 Desktop.ini
+
+# Private pilot runtime and exports
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite*
+*.db
+*.log
+*.xlsx
+*.xls
+*.csv
+*.pdf
+.coverage
+pilot-state/
+Caddyfile
+
+output/
