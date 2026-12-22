@@ -1,0 +1,24 @@
+{
+    admin off
+    auto_https off
+    persist_config off
+}
+{$MELLO_ORIGIN} {
+    bind {$MELLO_BIND}
+    tls "{$MELLO_CERT}" "{$MELLO_TLS_KEY}"
+    @allowed remote_ip {$MELLO_VPN_CIDR}
+    handle @allowed {
+        request_body {
+            max_size 126000000
+        }
+        basic_auth {
+            import "{$MELLO_USERS}"
+        }
+        reverse_proxy 127.0.0.1:8765 {
+            header_up -Authorization
+            header_up X-Authenticated-User {http.auth.user.id}
+            header_up X-Mello-Proxy {$MELLO_PROXY_KEY}
+        }
+    }
+    respond 403
+}

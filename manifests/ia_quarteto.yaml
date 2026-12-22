@@ -18,7 +18,7 @@ project_origin: existing
 result_protocol: python_return_paths_v1
 output_folder: data/output
 source_repository: https://github.com/ichimarucielo/ia_quarteto-
-source_revision: 9735ab8aa1e07c32cddf8c6aec1c8e9afcde6771
+source_revision: 649a175b6611d3e1e4a69fd72d91995c4e127db2
 
 entrypoint:
   script: main.py
